@@ -29,20 +29,7 @@ jobs:
           node --check config.js
           find server -name "*.js" -print0 | xargs -0 -n1 node --check
           find public/js -name "*.js" -print0 | xargs -0 -n1 node --check
+          find test -name "*.js" -print0 | xargs -0 -n1 node --check
 
-      - name: Smoke test SQLite history store, geo helpers, and minimap PNG generator
-        run: |
-          node -e "
-            const geo = require('./server/lib/geo');
-            const db = require('./server/lib/history-db');
-            const { generateMinimapSequence } = require('./server/lib/minimap-png');
-            const fs = require('fs');
-            const smoothed = geo.smoothHeadings([355, 5, 358, 2]);
-            if (!Array.isArray(smoothed) || smoothed.length !== 4) throw new Error('smoothHeadings failed');
-            const tmp = fs.mkdtempSync('/tmp/svj-ci-');
-            generateMinimapSequence(tmp, [{ lat: 40.75, lng: -73.98 }, { lat: 40.76, lng: -73.97 }]);
-            if (!fs.existsSync(tmp + '/minimap_00001.png')) throw new Error('minimap PNG missing');
-            fs.rmSync(tmp, { recursive: true, force: true });
-            db.listCompletedTasks(5);
-            console.log('CI checks passed cleanly.');
-          "
+      - name: Run unit test suite
+        run: npm test

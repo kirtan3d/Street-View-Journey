@@ -98,7 +98,8 @@ Google Cloud grants **$200/month in free Maps credit**:
 │   ├── icons/                  # App icon & favicon SVG
 │   ├── images/                 # Direction URL guide shots & CC0 360° street sphere
 │   └── js/                     # Modular frontend ES modules (no build step)
-├── config.js                   # Environment-configurable settings
+├── test/                       # Native node:test suite (geo, route parsing, history DB, minimap)
+├── config.js                   # Environment-configurable settings (loads .env automatically)
 ├── .env.example                # Documented environment variable template
 ├── CONTRIBUTING.md             # Contributor guide & coding conventions
 ├── Dockerfile                  # Node 22 Alpine image with DejaVu bold sans fonts

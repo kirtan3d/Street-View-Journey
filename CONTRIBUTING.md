@@ -29,9 +29,10 @@ Open `http://localhost:3000`. The frontend uses native ES modules with no build 
 
 ## Before Opening a Pull Request
 
-Run syntax and module sanity checks:
+Run syntax checks and unit tests:
 
 ```bash
+npm test
 node --check server/index.js config.js
 ```
 
