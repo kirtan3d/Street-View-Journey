@@ -1,11 +1,12 @@
 /**
  * Central configuration for Street View Journey.
  *
- * Everything here can be overridden via environment variables so deployments
- * can be customized without touching source code (12-factor style). Defaults
- * are chosen to be sensible for local development and small self-hosted
- * deployments.
+ * Loads a local .env file when present (Node 20.6+/22+) and allows every option
+ * to be overridden via environment variables.
  */
+try {
+  if (typeof process.loadEnvFile === 'function') process.loadEnvFile();
+} catch (_) { /* no .env file is fine */ }
 
 module.exports = {
   // --- Server ---

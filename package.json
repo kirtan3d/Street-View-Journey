@@ -5,10 +5,19 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "dev": "node --watch server/index.js"
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/*.test.js"
   },
   "engines": {
     "node": ">=22.5.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kirtan3d/Street-View-Journey.git"
+  },
+  "homepage": "https://github.com/kirtan3d/Street-View-Journey#readme",
+  "bugs": {
+    "url": "https://github.com/kirtan3d/Street-View-Journey/issues"
   },
   "keywords": [
     "google-maps",
@@ -21,7 +30,7 @@
     "route",
     "maps-platform"
   ],
-  "author": "",
+  "author": "Kirtan Patel <kirtan3d@gmail.com>",
   "license": "MIT",
   "dependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
