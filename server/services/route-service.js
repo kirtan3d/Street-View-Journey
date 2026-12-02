@@ -71,11 +71,12 @@ async function resolveAndParse(url) {
 
   if (originParam && destParam) {
     const waypointsParam = parsedUrl.searchParams.get('waypoints') || '';
+    const clean = (s) => decodeURIComponent(s).replace(/\+/g, ' ').trim();
     return {
-      origin: decodeURIComponent(originParam),
-      destination: decodeURIComponent(destParam),
+      origin: clean(originParam),
+      destination: clean(destParam),
       waypoints: waypointsParam
-        ? waypointsParam.split('|').filter((w) => w.trim() !== '').map((w) => decodeURIComponent(w))
+        ? waypointsParam.split('|').filter((w) => w.trim() !== '').map((w) => clean(w))
         : [],
       finalUrl
     };
@@ -84,7 +85,7 @@ async function resolveAndParse(url) {
   if (parsedUrl.pathname.includes('/dir/')) {
     const dirPart = parsedUrl.pathname.split('/dir/')[1];
     const segments = dirPart.split('/')
-      .map((seg) => decodeURIComponent(seg).trim())
+      .map((seg) => decodeURIComponent(seg).replace(/\+/g, ' ').trim())
       .filter((seg) => seg && !seg.startsWith('@') && !seg.startsWith('data='));
 
     if (segments.length < 2) {

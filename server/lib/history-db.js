@@ -213,6 +213,10 @@ function clearAllTaskRecords() {
   } catch (_) { /* best effort cleanup */ }
 }
 
+function closeDatabase() {
+  try { db.close(); } catch (_) { /* already closed */ }
+}
+
 module.exports = {
   DATA_DIR,
   OUTPUTS_DIR,
@@ -222,5 +226,6 @@ module.exports = {
   listCompletedTasks,
   getTaskRecord,
   deleteTaskRecord,
-  clearAllTaskRecords
+  clearAllTaskRecords,
+  closeDatabase
 };
