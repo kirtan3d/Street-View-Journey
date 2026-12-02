@@ -1,0 +1,184 @@
+/* ==========================================================================
+   Responsive breakpoints, mobile inputs, reduced motion
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+  .route-grid {
+    grid-template-columns: 1fr;
+    gap: var(--s-5);
+  }
+  .act-route {
+    padding: var(--s-4);
+    align-items: flex-start;
+  }
+
+  /* Split views stack cleanly so the map remains visible and interactive */
+  .stage {
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage[data-act='route'].is-picking .stage-map-layer,
+  .stage[data-act='preview'] .stage-map-layer,
+  .stage[data-act='look'] .stage-map-layer,
+  .stage[data-act='generate'] .stage-map-layer,
+  .stage[data-act='watch'] .stage-map-layer {
+    position: relative;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: auto;
+    height: 320px;
+    border-left: 0;
+    border-bottom: 1px solid var(--border-card);
+    order: -1;
+  }
+
+  .act-route.is-picking .route-grid {
+    width: 100%;
+  }
+
+  .framing-sliders-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stage[data-act='watch'].is-video-focused .stage-map-layer {
+    display: none;
+  }
+
+  .act {
+    position: relative;
+    inset: auto;
+  }
+  .act[hidden] {
+    display: none;
+  }
+
+  .preview-panel,
+  .look-inspector,
+  .generate-panel,
+  .watch-theater {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+  }
+
+  .player-shell {
+    aspect-ratio: 16 / 9;
+    min-height: 200px;
+  }
+
+  .inspector-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 780px) {
+  .app-shell { padding: var(--s-3); }
+  .app-topbar { gap: var(--s-2); }
+  .act-indicator {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .act-ind-label { display: none; }
+  .act-ind.is-current .act-ind-label { display: inline; }
+  .hide-sm { display: none; }
+
+  /* 16px floor prevents iOS Safari zoom on input focus */
+  input[type="url"],
+  input[type="text"],
+  input[type="password"],
+  select {
+    font-size: 16px !important;
+  }
+
+  .paste-field {
+    flex-wrap: wrap;
+    padding: var(--s-2);
+  }
+  .paste-go {
+    width: 100%;
+  }
+
+  .key-chip {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .watch-scrubber { flex-wrap: wrap; }
+  .scrub-thumb-wrap {
+    width: 100%;
+    max-width: 160px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .telemetry-grid { grid-template-columns: 1fr; }
+  .seg-control { grid-template-columns: 1fr; }
+}
+
+/* ------------------------------------------------------------------
+   Reduced Motion — eliminate spatial motion while preserving loading cues
+   ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .act,
+  .modal[open],
+  .toast {
+    animation-duration: 0.01ms !important;
+    transform: none !important;
+  }
+  /* Keep loading spinners & indicators gently active so users know work is happening */
+  .spinner,
+  .btn-spinner,
+  .reel-spinner {
+    animation-duration: 1.4s !important;
+  }
+  .skeleton-bar,
+  .map-skeleton-tiles span::after,
+  .flip-shimmer-grid span,
+  .scrub-thumb-skeleton,
+  .cine-fill::after,
+  .cine-fill.is-indeterminate,
+  .ribbon-step.is-active .ribbon-dot,
+  .status-pill.is-booting .status-dot {
+    animation-duration: 2.4s !important;
+  }
+}
+
+body.force-reduced-motion *,
+body.force-reduced-motion *::before,
+body.force-reduced-motion *::after {
+  transition-duration: 0.01ms !important;
+}
+body.force-reduced-motion .act,
+body.force-reduced-motion .modal[open],
+body.force-reduced-motion .toast {
+  animation-duration: 0.01ms !important;
+  transform: none !important;
+}
+body.force-reduced-motion .spinner,
+body.force-reduced-motion .btn-spinner,
+body.force-reduced-motion .reel-spinner {
+  animation-duration: 1.4s !important;
+}
+body.force-reduced-motion .skeleton-bar,
+body.force-reduced-motion .map-skeleton-tiles span::after,
+body.force-reduced-motion .flip-shimmer-grid span,
+body.force-reduced-motion .scrub-thumb-skeleton,
+body.force-reduced-motion .cine-fill::after,
+body.force-reduced-motion .cine-fill.is-indeterminate,
+body.force-reduced-motion .ribbon-step.is-active .ribbon-dot,
+body.force-reduced-motion .status-pill.is-booting .status-dot {
+  animation-duration: 2.4s !important;
+}

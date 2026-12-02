@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Runtime artifacts (generated videos, DB & image frames)
+temp/
+data/
+
+# Environment / secrets
+.env
+.env.*
+*.key
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+*.log

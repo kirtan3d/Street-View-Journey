@@ -1,0 +1,11 @@
+node_modules
+temp
+data
+.git
+.github
+.gitignore
+design-explorations
+*.log
+.env
+.env.*
+!.env.example

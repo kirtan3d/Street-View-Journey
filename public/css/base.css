@@ -1,0 +1,403 @@
+/* ==========================================================================
+   Base: reset, typography, buttons, forms, loading spinners & skeletons
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  height: 100%;
+  font-size: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background:
+    radial-gradient(960px 440px at 82% -6%, rgba(0, 76, 110, 0.36), transparent 62%),
+    var(--bg-page);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+::selection {
+  background: rgba(255, 106, 0, 0.35);
+  color: var(--text-main);
+}
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 170, 200, 0.22);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 170, 200, 0.38);
+  background-clip: content-box;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: var(--s-4);
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: var(--s-3);
+}
+
+/* Headings & prose wrapping */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+
+.icon {
+  width: 1.05em;
+  height: 1.05em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+}
+
+a {
+  color: var(--secondary-soft);
+  text-underline-offset: 2px;
+  text-decoration-skip-ink: auto;
+}
+
+.hidden { display: none !important; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Tabular numbers on all live counters, sliders, prices & timers */
+.telemetry-val,
+.preview-stat-val,
+.preview-progress-readout,
+.cine-pct-badge,
+.gen-timer,
+.gen-telemetry-row,
+.scrub-labels,
+.flip-odo,
+.char-count,
+.count-badge,
+output {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* ------------------------------------------------------------------
+   Buttons — crisp tactile press, explicit transitions, loading spinner
+   ------------------------------------------------------------------ */
+
+.btn {
+  appearance: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  min-height: 36px;
+  font: 600 0.85rem/1.2 var(--font-sans);
+  color: var(--text-main);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 0.55em 1em;
+  box-shadow: var(--shadow-btn);
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, border-color, color, transform, box-shadow;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: rgba(148, 170, 200, 0.44);
+    transform: translateY(-1px);
+  }
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-sm {
+  min-height: 30px;
+  font-size: 0.78rem;
+  padding: 0.38em 0.75em;
+  border-radius: var(--radius-sm);
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: transparent;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 8px 24px var(--primary-glow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: transparent;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 12px 28px var(--primary-glow);
+  }
+}
+
+.btn-secondary {
+  background: rgba(148, 170, 200, 0.12);
+  border-color: var(--border-strong);
+  color: var(--text-main);
+}
+
+.btn-danger {
+  color: #fecaca;
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(248, 113, 113, 0.24);
+    border-color: rgba(248, 113, 113, 0.65);
+  }
+}
+
+.btn-success {
+  color: #04281b;
+  background: #34d399;
+  border-color: transparent;
+  font-family: var(--font-display);
+  font-weight: 700;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 8px 22px rgba(52, 211, 153, 0.26);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-success:hover:not(:disabled) {
+    background: #4ade80;
+    border-color: transparent;
+  }
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover:not(:disabled) {
+    color: var(--text-main);
+    background: var(--bg-hover);
+    border-color: var(--border-card);
+  }
+}
+
+.btn-back { flex-direction: row-reverse; }
+.btn-back .icon { transform: rotate(180deg); }
+
+/* In-button spinner keeps the label visible while loading */
+.btn-spinner {
+  display: none;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+.btn.is-loading .btn-spinner { display: inline-block; }
+.btn.is-loading .btn-play-icon,
+.btn.is-loading .btn-chevron { display: none; }
+
+.icon-btn {
+  appearance: none;
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-card);
+  background: var(--bg-inset);
+  color: var(--text-muted);
+  -webkit-tap-highlight-color: transparent;
+  transition-property: color, background-color, border-color, transform;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover:not(:disabled) {
+    color: var(--text-main);
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+}
+.icon-btn:active:not(:disabled) { transform: scale(0.96); }
+
+/* Icon swap slot (copy link -> checkmark) */
+.swap-slot {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+.swap-slot > svg {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: scale(0.35);
+  filter: blur(2px);
+  transition-property: opacity, transform, filter;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-out);
+}
+.swap-slot > svg[data-visible="true"] {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+
+/* ------------------------------------------------------------------
+   Loading spinners & skeleton utilities
+   ------------------------------------------------------------------ */
+
+.spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-top-color: var(--primary);
+  animation: spin 0.72s linear infinite;
+  flex-shrink: 0;
+}
+.spinner-sm { width: 0.85em; height: 0.85em; }
+.spinner-lg { width: 1.85rem; height: 1.85rem; border-width: 2.5px; }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shimmer {
+  to { background-position: -220% 0; }
+}
+
+.skeleton-bar {
+  display: none;
+  height: 1.15rem;
+  width: 78%;
+  border-radius: 5px;
+  background: linear-gradient(
+    100deg,
+    rgba(148, 170, 200, 0.1) 25%,
+    rgba(148, 170, 200, 0.22) 50%,
+    rgba(148, 170, 200, 0.1) 75%
+  );
+  background-size: 220% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* ------------------------------------------------------------------
+   Form Controls
+   ------------------------------------------------------------------ */
+
+select,
+input[type="text"],
+input[type="url"],
+input[type="password"] {
+  font-family: var(--font-sans);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--primary) var(--fill, 50%), rgba(148, 170, 200, 0.24) var(--fill, 50%));
+  cursor: pointer;
+}
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 4px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--primary);
+  box-shadow: 0 2px 6px rgba(2, 6, 14, 0.55);
+  transition-property: transform;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+}
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.22); }
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--primary);
+  box-shadow: 0 2px 6px rgba(2, 6, 14, 0.55);
+  transition-property: transform;
+  transition-duration: var(--motion-fast);
+}
+input[type="range"]:active::-moz-range-thumb { transform: scale(1.22); }
+
+/* Subtle gradient border panel helper */
+.gradient-border {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+    linear-gradient(140deg, rgba(255, 255, 255, 0.22), rgba(255, 106, 0, 0.28) 45%, rgba(148, 170, 200, 0.1)) border-box;
+}

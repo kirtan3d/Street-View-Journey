@@ -1,0 +1,22 @@
+services:
+  street-view-journey:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # Optional: enables "demo mode" where users don't need to paste a key.
+      # WARNING: any visitor can spend this key's credits. Leave empty to
+      # require users to supply their own key in the UI.
+      - GOOGLE_MAPS_API_KEY=
+      - MAX_CONCURRENT_DOWNLOADS=3
+      - RATE_LIMIT_MAX=120
+      - RATE_LIMIT_TASK_MAX=6
+      - MAX_FRAMES=1500
+    volumes:
+      - svj-temp:/app/temp
+      - svj-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  svj-temp:
+  svj-data:

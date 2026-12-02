@@ -1,0 +1,440 @@
+/* ==========================================================================
+   Layout: App Shell, Topbar, 4-Act Stepper, Persistent Split-Stage Map
+   ========================================================================== */
+
+.app-shell {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: var(--s-3) var(--s-5) var(--s-4);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  scroll-padding-top: 72px;
+}
+
+/* --- Topbar --- */
+.app-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-2) 0 var(--s-3);
+  flex-wrap: wrap;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  text-decoration: none;
+  color: inherit;
+}
+
+.logo-img {
+  width: 38px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 76, 110, 0.45));
+}
+
+.logo-text { display: flex; flex-direction: column; }
+.logo-text strong {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.logo-text small {
+  font-size: 0.72rem;
+  color: var(--text-faint);
+}
+
+/* Live Server / API Key Status Pill */
+.status-pill {
+  appearance: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.32em 0.75em;
+  border-radius: 999px;
+  border: 1px solid var(--border-card);
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  font: 500 0.75rem/1.2 var(--font-sans);
+  transition-property: border-color, background-color, color;
+  transition-duration: var(--motion-fast);
+}
+@media (hover: hover) and (pointer: fine) {
+  .status-pill:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-card);
+    color: var(--text-main);
+  }
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  flex-shrink: 0;
+}
+.status-pill.is-booting .status-dot {
+  background: var(--info);
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+.status-pill.is-ready .status-dot { background: var(--success); }
+.status-pill.is-warn .status-dot { background: var(--warning); }
+.status-pill.is-warn { border-color: rgba(251, 191, 36, 0.35); color: #fde68a; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+/* --- 4-Act Journey Stepper --- */
+.act-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.45rem;
+  border: 1px solid var(--border-card);
+  border-radius: 999px;
+  background: var(--bg-raised);
+}
+
+.act-ind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.34em 0.78em;
+  border-radius: 999px;
+  border: 0;
+  background: none;
+  color: var(--text-faint);
+  font: 600 0.78rem/1.2 var(--font-sans);
+  white-space: nowrap;
+}
+
+button.act-ind {
+  cursor: pointer;
+  transition-property: color, background-color;
+  transition-duration: var(--motion-fast);
+}
+@media (hover: hover) and (pointer: fine) {
+  button.act-ind:hover:not(:disabled) {
+    color: var(--text-main);
+    background: var(--bg-hover);
+  }
+}
+button.act-ind:disabled { cursor: default; opacity: 0.65; }
+
+.act-ind-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(148, 170, 200, 0.14);
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition-property: background-color, color, box-shadow;
+  transition-duration: var(--motion-base);
+}
+.act-ind-dot .icon { width: 0.75em; height: 0.75em; }
+
+.act-ind.is-current {
+  color: var(--text-main);
+  background: var(--primary-tint);
+}
+.act-ind.is-current .act-ind-dot {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.act-ind.is-done { color: var(--text-muted); }
+.act-ind.is-done .act-ind-dot {
+  background: rgba(52, 211, 153, 0.18);
+  color: var(--success);
+}
+
+.act-ind-line {
+  width: 12px;
+  height: 1.5px;
+  background: var(--border-card);
+  flex-shrink: 0;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35em;
+  height: 1.35em;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.log-alert-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+/* ==========================================================================
+   The Stage — Spatial Split Workspace
+   ========================================================================== */
+
+.journey-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 620px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-card);
+  background: linear-gradient(180deg, #091522, #050c14);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+/* --- Persistent Map Layer: seamlessly repositions per act without remounting --- */
+.stage-map-layer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 420px;
+  z-index: var(--z-map);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  border-left: 1px solid var(--border-card);
+  transition-property: opacity, left, visibility;
+  transition-duration: var(--motion-medium), var(--motion-medium), 0s;
+  transition-delay: 0s, 0s, var(--motion-medium);
+  transition-timing-function: var(--ease-out);
+}
+
+.stage[data-act='preview'] .stage-map-layer {
+  left: 400px;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.stage[data-act='route'].is-picking .stage-map-layer {
+  left: 420px;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.stage[data-act='look'] .stage-map-layer {
+  left: 420px;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.stage[data-act='generate'] .stage-map-layer {
+  left: 400px;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.stage[data-act='watch'] .stage-map-layer {
+  left: calc(100% - 400px);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.stage[data-act='watch'].is-video-focused .stage-map-layer {
+  left: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.map-container {
+  position: absolute;
+  inset: 0;
+}
+
+.map-vector-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(0, 76, 110, 0.16), transparent 70%),
+    #09101c;
+}
+
+/* Map placeholder when no API key is configured */
+.map-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--s-5);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(0, 76, 110, 0.22), transparent 65%),
+    #09101c;
+}
+
+.map-placeholder-card {
+  max-width: 360px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-card);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+.map-placeholder-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: var(--warning);
+}
+.map-placeholder-card strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+.map-placeholder-card p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* Map loading skeleton */
+.map-skeleton {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0a111d;
+  z-index: 2;
+  transition-property: opacity, visibility;
+  transition-duration: var(--motion-medium);
+}
+.map-skeleton.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.map-skeleton-tiles {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+}
+.map-skeleton-tiles span {
+  position: relative;
+  border: 1px solid rgba(148, 170, 200, 0.04);
+  background:
+    repeating-linear-gradient(0deg, rgba(148, 170, 200, 0.04) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, rgba(148, 170, 200, 0.04) 0 1px, transparent 1px 28px),
+    #0b1321;
+}
+.map-skeleton-tiles span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.05) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: shimmer 1.7s linear infinite;
+}
+
+.map-skeleton-badge {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.5em 1.1em;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card-glass);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+}
+
+/* --- Acts --- */
+.act {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-panel);
+}
+.act[hidden] {
+  display: none !important;
+}
+.act.is-current {
+  animation: act-enter var(--motion-base) var(--ease-out);
+}
+@keyframes act-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Acts 2..5 leave the map column unblocked */
+.act-preview,
+.act-look,
+.act-generate,
+.act-watch {
+  pointer-events: none;
+}
+.act-preview > *,
+.act-look > *,
+.act-generate > *,
+.act-watch > * {
+  pointer-events: auto;
+}

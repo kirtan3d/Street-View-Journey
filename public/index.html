@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070b12">
+  <meta name="description" content="Turn any Google Maps directions link into a smooth Street View timelapse MP4 or GIF.">
+  <title>Street View Journey | Route Timelapse Studio</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+  <link rel="apple-touch-icon" href="/icons/icon.svg">
+
+  <!-- Google Fonts: Outfit (display), Inter (UI/body), JetBrains Mono (telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Modular stylesheets (load order matters) -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to workspace</a>
+
+  <!-- Inline SVG icon sprite — single source of iconography -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-route" viewBox="0 0 24 24"><path d="M4 21V9a4 4 0 0 1 4-4h6a4 4 0 0 1 0 8h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="5" r="2.2" fill="currentColor"/><circle cx="5" cy="21" r="2.2" fill="currentColor"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-gears" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="6" r="2" fill="var(--bg-page)" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="12" r="2" fill="var(--bg-page)" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="18" r="2" fill="var(--bg-page)" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 12h9M18 12v3M21 12v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5c2 0 3.7.6 5.1 1.4M22 12s-3.5 6.5-10 6.5c-2 0-3.7-.6-5.1-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 20 20 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 12 3 3 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check-plain" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.9.4-1.1 1-1.1 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5L7 4.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-play-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.2v7.6l6.4-3.8L10 8.2Z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 10 3 2.5L7 15M12.5 15H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6 7l1 13a1.5 1.5 0 0 0 1.5 1.4h7A1.5 1.5 0 0 0 17 20l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-distance" viewBox="0 0 24 24"><path d="M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 3"/><path d="M6 8v8M18 8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 7 10 4h4l1.5 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="m5 18 5-5 3 3 3.5-4L20 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clap" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3 9 2-5 16 2-1.5 3M7.5 4.6l2.5 3.6M12 5.4l2.5 3.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-step-back" viewBox="0 0 24 24"><path d="M7 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 5.5 9 12l9 6.5v-13Z" fill="currentColor"/></symbol>
+    <symbol id="i-step-fwd" viewBox="0 0 24 24"><path d="M17 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 5.5 15 12l-9 6.5v-13Z" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-gif" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10v4M8 12h2M13 10.5v3a1.5 1.5 0 0 0 3 0v-3M17.5 12h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M9.5 14.5 14.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M11 7.5 13 5.5a4 4 0 0 1 5.7 5.7l-2 2M13 16.5l-2 2a4 4 0 0 1-5.7-5.7l2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-city" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9h6v12M11 21V4h8v17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 8h2M14 12h2M14 16h2M7.5 12h1M7.5 16h1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 8.5-2.2 5-5 2.2 2.2-5 5-2.2Z" fill="currentColor"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.5 3"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".7"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-reel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 3v4.6M21 12h-4.6M12 21v-4.6M3 12h4.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8m0-4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16m0 4v-4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3ZM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.8-6.5-11.2a6.5 6.5 0 1 1 13 0C18.5 15.2 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9.8" r="2.2" fill="currentColor"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <!-- ================= Top Bar: Brand + 4-Act Stepper + Utilities ================= -->
+    <header class="app-topbar">
+      <div class="topbar-brand">
+        <a class="logo-area" href="/">
+          <img class="logo-img" src="/icons/icon.svg" alt="" width="38" height="44">
+          <span class="logo-text">
+            <strong>Street&nbsp;View&nbsp;Journey</strong>
+            <small>Route Timelapse Studio</small>
+          </span>
+        </a>
+        <button type="button" class="status-pill is-booting" id="status-pill" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-pill-text">Connecting…</span>
+        </button>
+      </div>
+
+      <!-- 5-Act Journey Stepper -->
+      <nav class="act-indicator" aria-label="Journey stages">
+        <button type="button" class="act-ind is-current" id="ind-route" data-goto-act="route" aria-label="Route" aria-current="step">
+          <span class="act-ind-dot"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></span>
+          <span class="act-ind-label">Route</span>
+        </button>
+        <span class="act-ind-line" aria-hidden="true"></span>
+        <button type="button" class="act-ind" id="ind-preview" data-goto-act="preview" aria-label="Preview" disabled>
+          <span class="act-ind-dot"><svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg></span>
+          <span class="act-ind-label">Preview</span>
+        </button>
+        <span class="act-ind-line" aria-hidden="true"></span>
+        <button type="button" class="act-ind" id="ind-look" data-goto-act="look" aria-label="Configure" disabled>
+          <span class="act-ind-dot"><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg></span>
+          <span class="act-ind-label">Configure</span>
+        </button>
+        <span class="act-ind-line" aria-hidden="true"></span>
+        <span class="act-ind" id="ind-generate">
+          <span class="act-ind-dot"><svg class="icon" aria-hidden="true"><use href="#i-reel"></use></svg></span>
+          <span class="act-ind-label">Generate</span>
+        </span>
+        <span class="act-ind-line" aria-hidden="true"></span>
+        <button type="button" class="act-ind" id="ind-watch" data-goto-act="watch" aria-label="Watch" disabled>
+          <span class="act-ind-dot"><svg class="icon" aria-hidden="true"><use href="#i-play-circle"></use></svg></span>
+          <span class="act-ind-label">Watch</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost" id="open-history-btn" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-clap"></use></svg>
+          <span>Journeys</span>
+          <span class="count-badge hidden" id="history-count-badge">0</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="open-logs-btn" aria-label="Log" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg>
+          <span class="hide-sm">Log</span>
+          <span class="log-alert-dot hidden" id="log-alert-dot" aria-label="Unread warnings or errors"></span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="open-guide-btn" aria-label="API Guide" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-help"></use></svg>
+          <span class="hide-sm">API Guide</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="open-settings-btn" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-gears"></use></svg>
+          <span>Settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= Main Workspace Stage ================= -->
+    <main class="journey-main" id="main-content" tabindex="-1">
+      <section class="stage" id="stage" data-act="route">
+
+        <!-- Persistent Interactive Map Layer (shared across Preview, Configure, Generate, Watch) -->
+        <div class="stage-map-layer" id="stage-map-layer" aria-label="Interactive route map">
+          <div id="map-view" class="map-container"></div>
+          <canvas id="map-vector-canvas" class="map-vector-canvas hidden" aria-hidden="true"></canvas>
+
+          <!-- Cartographic skeleton while Maps JS API loads -->
+          <div class="map-skeleton" id="map-skeleton" aria-hidden="true">
+            <div class="map-skeleton-tiles">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="map-skeleton-badge">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Loading Google Maps…</span>
+            </div>
+          </div>
+
+          <!-- Floating Map Controls (style switcher + fit bounds) -->
+          <div class="map-floating-bar" id="map-floating-bar">
+            <div class="map-style-pills" role="group" aria-label="Map base style">
+              <button type="button" class="map-pill is-active" data-map-style="roadmap">Map</button>
+              <button type="button" class="map-pill" data-map-style="satellite">Satellite</button>
+              <button type="button" class="map-pill" data-map-style="hybrid">Hybrid</button>
+              <button type="button" class="map-pill" data-map-style="terrain">Terrain</button>
+            </div>
+            <button type="button" class="map-pill map-recenter-btn hidden" id="map-recenter-btn" title="Fit entire route in view">
+              <svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg> Fit route
+            </button>
+          </div>
+
+          <!-- Coverage legend during Generate & Watch -->
+          <div class="map-legend hidden" id="map-legend">
+            <span><i class="legend-dot legend-start"></i> Start</span>
+            <span><i class="legend-dot legend-route"></i> Active</span>
+            <span><i class="legend-dot legend-gap"></i> Skipped gap</span>
+          </div>
+
+          <!-- Floating status note over map -->
+          <p class="map-note is-hidden" id="map-note" role="status">
+            <span class="spinner spinner-sm" aria-hidden="true"></span>
+            <span id="map-note-text">Tracing route geometry…</span>
+          </p>
+        </div>
+
+        <!-- ========== ACT 1 · ROUTE — Asymmetrical Editorial Studio Entry ========== -->
+        <div class="act act-route is-current" id="act-route">
+          <div class="route-grid">
+            <!-- Left column: Hero + Smart Link Input -->
+            <div class="route-entry-col">
+              <!-- Contextual API key / Demo mode onboarding strip -->
+              <div class="key-chip hidden" id="key-chip" role="region" aria-label="API key status">
+                <div class="key-chip-lead">
+                  <svg class="icon" aria-hidden="true"><use href="#i-key"></use></svg>
+                  <div>
+                    <strong id="key-chip-title">Google Maps API key needed</strong>
+                    <span id="key-chip-text">Your key stays in this browser and powers route tracing &amp; frame capture.</span>
+                  </div>
+                </div>
+                <div class="key-chip-actions">
+                  <button type="button" class="btn btn-sm btn-secondary" id="key-chip-add-btn">Add key</button>
+                  <button type="button" class="btn btn-sm btn-ghost" id="key-chip-guide-btn">5-min guide</button>
+                </div>
+              </div>
+
+              <div class="demo-chip hidden" id="demo-chip">
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                <span>Server demo key active. Ready to trace and render.</span>
+              </div>
+
+              <h1 class="hero-title">Turn any Google Maps route into a Street View film.</h1>
+              <p class="hero-sub">
+                Paste any Google Maps directions link, full URL or <code>maps.app.goo.gl</code> short link, to
+                preview the path, tune camera angle and spacing, and export an MP4 or GIF.
+              </p>
+
+              <form class="route-form" id="route-form" novalidate>
+                <div class="field-label-row">
+                  <label class="field-label" for="route-url">Google Maps directions URL</label>
+                  <button type="button" class="field-help-link" id="open-url-guide-btn" aria-haspopup="dialog">
+                    <svg class="icon" aria-hidden="true"><use href="#i-help"></use></svg>
+                    <span>How to get a route link</span>
+                  </button>
+                </div>
+                <div class="paste-field" id="paste-field">
+                  <svg class="icon paste-icon" aria-hidden="true"><use href="#i-link"></use></svg>
+                  <input type="url" id="route-url" name="routeUrl" autocomplete="off" spellcheck="false"
+                    aria-describedby="route-url-hint route-url-error"
+                    placeholder="https://www.google.com/maps/dir/Seattle/San+Francisco/...">
+                  <button type="button" class="paste-clear hidden" id="route-clear-btn" aria-label="Clear route link">
+                    <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+                  </button>
+                  <button type="submit" class="btn btn-primary paste-go" id="route-continue">
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                    <span class="btn-label">Preview route</span>
+                    <svg class="icon btn-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+                  </button>
+                </div>
+                <div class="paste-feedback">
+                  <p class="paste-error hidden" id="route-url-error" role="alert"></p>
+                  <p class="paste-hint" id="route-url-hint">Press Enter, pick stops on the map, or import a GPX/KML track.</p>
+                </div>
+                <div class="route-alt-actions">
+                  <button type="button" class="btn btn-sm btn-ghost" id="pick-route-btn">
+                    <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+                    <span>Pick on map</span>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-ghost" id="import-gpx-btn">
+                    <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+                    <span>Import GPX / KML</span>
+                  </button>
+                  <input type="file" id="gpx-file-input" accept=".gpx,.kml" aria-label="Import GPX or KML track file" class="sr-only" tabindex="-1">
+                </div>
+                <div class="gpx-active-pill hidden" id="gpx-active-pill">
+                  <svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg>
+                  <span id="gpx-active-text">Track loaded</span>
+                  <button type="button" class="btn btn-sm btn-ghost" id="gpx-clear-btn" aria-label="Clear imported track">Clear</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Interactive Map Picker Inspector (replaces right column when active) -->
+            <aside class="route-picker-panel" id="route-picker-panel" aria-label="Interactive route picker">
+              <div class="picker-head">
+                <h2>Pick route on map</h2>
+                <button type="button" class="btn btn-sm btn-ghost" id="picker-cancel-btn">Cancel</button>
+              </div>
+              <p class="muted-note">Click points on the map to build your route in order (Start, optional stops, Destination).</p>
+              <ol class="picker-points-list" id="picker-points-list">
+                <li class="picker-empty">Click anywhere on the map to place Start, optional Waypoints, and Destination.</li>
+              </ol>
+              <div class="picker-actions">
+                <button type="button" class="btn btn-sm btn-ghost" id="picker-undo-btn" disabled>Undo</button>
+                <button type="button" class="btn btn-sm btn-ghost" id="picker-clear-btn">Clear</button>
+                <button type="button" class="btn btn-sm btn-primary" id="picker-apply-btn" disabled>Preview picked route</button>
+              </div>
+            </aside>
+
+            <!-- Right column: Curated Starter Drives -->
+            <div class="route-showcase-col">
+              <div class="showcase-panel">
+                <div class="showcase-head">
+                  <h2 class="showcase-title">Starter routes</h2>
+                  <span class="showcase-meta">One-click preview</span>
+                </div>
+
+                <div class="example-list" role="group" aria-label="Starter routes">
+                  <button type="button" class="example-drive" id="preset-nyc"
+                    data-url="https://www.google.com/maps/dir/Times+Square,+Manhattan,+NY/Central+Park,+New+York,+NY">
+                    <span class="example-thumb" aria-hidden="true"><svg class="icon"><use href="#i-city"></use></svg></span>
+                    <span class="example-text">
+                      <b>Times Square to Central Park</b>
+                      <small>New York · Dense urban canyon (~3 km)</small>
+                    </span>
+                    <span class="example-action">Load <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+                  </button>
+
+                  <button type="button" class="example-drive" id="preset-sf"
+                    data-url="https://www.google.com/maps/dir/Golden+Gate+Bridge,+San+Francisco,+CA/Twin+Peaks,+San+Francisco,+CA">
+                    <span class="example-thumb" aria-hidden="true"><svg class="icon"><use href="#i-compass"></use></svg></span>
+                    <span class="example-text">
+                      <b>Golden Gate to Twin Peaks</b>
+                      <small>San Francisco · Bridge &amp; elevation (~11 km)</small>
+                    </span>
+                    <span class="example-action">Load <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+                  </button>
+
+                  <button type="button" class="example-drive" id="preset-pch"
+                    data-url="https://www.google.com/maps/dir/Monterey,+CA/Santa+Barbara,+CA">
+                    <span class="example-thumb" aria-hidden="true"><svg class="icon"><use href="#i-route"></use></svg></span>
+                    <span class="example-text">
+                      <b>Monterey to Santa Barbara</b>
+                      <small>Pacific Coast · Long scenic haul (~380 km)</small>
+                    </span>
+                    <span class="example-action">Load <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg></span>
+                  </button>
+                </div>
+
+                <p class="showcase-note">
+                  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                  <span>Missing panoramas are filtered via free Street View metadata before frame downloads begin.</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== ACT 2 · PREVIEW — Animated Journey Path on Map ========== -->
+        <div class="act act-preview" id="act-preview" hidden>
+          <aside class="preview-panel" id="preview-panel" data-loading="false" aria-label="Journey path preview">
+            <div class="preview-head">
+              <div class="inspector-nav">
+                <button type="button" class="btn btn-sm btn-ghost btn-back" id="preview-back-btn">
+                  <span>Change link</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+                </button>
+                <button type="button" class="icon-btn" id="preview-refresh-btn" aria-label="Reload route preview" title="Reload route preview">
+                  <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                </button>
+              </div>
+              <h2 class="inspector-title" id="preview-route-title">Tracing route…</h2>
+            </div>
+
+            <div class="preview-endpoint-row">
+              <div class="preview-endpoint">
+                <span class="endpoint-dot endpoint-dot-start" aria-hidden="true"></span>
+                <span id="preview-origin-label">Origin</span>
+              </div>
+              <div class="preview-endpoint">
+                <span class="endpoint-dot endpoint-dot-end" aria-hidden="true"></span>
+                <span id="preview-dest-label">Destination</span>
+              </div>
+            </div>
+
+            <div class="preview-stats-grid">
+              <div class="preview-stat-cell">
+                <span class="preview-stat-label">Distance</span>
+                <strong class="preview-stat-val" id="preview-stat-distance">—</strong>
+                <span class="skeleton-bar" aria-hidden="true"></span>
+              </div>
+              <div class="preview-stat-cell">
+                <span class="preview-stat-label">Path points</span>
+                <strong class="preview-stat-val" id="preview-stat-points">—</strong>
+                <span class="skeleton-bar" aria-hidden="true"></span>
+              </div>
+              <div class="preview-stat-cell">
+                <span class="preview-stat-label">Est. frames</span>
+                <strong class="preview-stat-val" id="preview-stat-frames">—</strong>
+                <span class="skeleton-bar" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <!-- Inline preview error banner -->
+            <div class="inline-alert hidden" id="preview-act-error" role="alert">
+              <svg class="icon" aria-hidden="true"><use href="#i-warn"></use></svg>
+              <div class="inline-alert-body">
+                <strong id="preview-act-error-title">Could not preview route</strong>
+                <p id="preview-act-error-msg">Check your API key or Google Maps directions URL.</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-ghost" id="preview-act-retry-btn">Retry</button>
+            </div>
+
+            <!-- Marker Animation Playback Card -->
+            <div class="preview-player-card" id="preview-player-card">
+              <div class="preview-player-head">
+                <span class="preview-player-label">Path flythrough</span>
+                <span class="preview-progress-readout" id="preview-progress-readout">0% · 0.0 km</span>
+              </div>
+
+              <input type="range" id="preview-scrubber" min="0" max="1000" value="0" step="1" aria-label="Journey path preview progress">
+
+              <div class="preview-controls-row">
+                <div class="preview-play-group">
+                  <button type="button" class="btn btn-sm btn-secondary" id="preview-play-btn" aria-pressed="false">
+                    <span class="swap-slot" aria-hidden="true">
+                      <svg class="icon" data-icon="play" data-visible="true"><use href="#i-play"></use></svg>
+                      <svg class="icon" data-icon="pause" data-visible="false"><use href="#i-stop"></use></svg>
+                    </span>
+                    <span class="btn-label">Play path</span>
+                  </button>
+                  <button type="button" class="icon-btn" id="preview-replay-btn" aria-label="Restart marker animation" title="Restart">
+                    <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                  </button>
+                </div>
+
+                <div class="preview-speed-group" role="group" aria-label="Preview animation speed">
+                  <button type="button" class="preview-speed-btn is-active" data-preview-speed="1">1×</button>
+                  <button type="button" class="preview-speed-btn" data-preview-speed="2">2×</button>
+                  <button type="button" class="preview-speed-btn" data-preview-speed="4">4×</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="preview-actions">
+              <button type="button" class="btn btn-sm btn-ghost coverage-check-btn" id="preview-check-coverage-btn">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <svg class="icon" aria-hidden="true"><use href="#i-radar"></use></svg>
+                <span>Check Street View coverage (Free)</span>
+              </button>
+              <div class="coverage-dryrun-card hidden" id="coverage-dryrun-card" role="status" aria-live="polite">
+                <span id="coverage-dryrun-text">Ready</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-drive" id="preview-to-look-btn">
+                <span>Configure camera &amp; output</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- ========== ACT 3 · CONFIGURE — Split Inspector + Live Interactive Map ========== -->
+        <div class="act act-look" id="act-look" hidden>
+          <aside class="look-inspector" id="cockpit-dock" aria-label="Timelapse configuration">
+            <div class="inspector-head">
+              <div class="inspector-nav">
+                <button type="button" class="btn btn-sm btn-ghost btn-back" id="back-to-route-btn">
+                  <span>Change route</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+                </button>
+                <button type="button" class="icon-btn" id="refresh-preview-btn" aria-label="Refresh route preview" title="Refresh route preview">
+                  <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+                </button>
+              </div>
+              <h2 class="inspector-title" id="look-route-name">Untitled route</h2>
+
+              <!-- Telemetry Strip with matching Loading Skeletons -->
+              <div class="telemetry-grid" id="look-telemetry" data-loading="false">
+                <div class="telemetry-cell">
+                  <span class="telemetry-label">Distance</span>
+                  <strong class="telemetry-val" id="look-distance">—</strong>
+                  <span class="skeleton-bar" aria-hidden="true"></span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="telemetry-label">Est. frames</span>
+                  <strong class="telemetry-val" id="look-frames">—</strong>
+                  <span class="skeleton-bar" aria-hidden="true"></span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="telemetry-label">Video length</span>
+                  <strong class="telemetry-val" id="look-duration">—</strong>
+                  <span class="skeleton-bar" aria-hidden="true"></span>
+                </div>
+                <div class="telemetry-cell">
+                  <span class="telemetry-label">Est. cost</span>
+                  <strong class="telemetry-val" id="look-cost">—</strong>
+                  <span class="skeleton-bar" aria-hidden="true"></span>
+                </div>
+              </div>
+
+              <div class="coverage-dryrun-card coverage-dryrun-compact hidden" id="look-coverage-badge"></div>
+
+              <!-- Recoverable inline error for route preview -->
+              <div class="inline-alert hidden" id="preview-error-banner" role="alert">
+                <svg class="icon" aria-hidden="true"><use href="#i-warn"></use></svg>
+                <div class="inline-alert-body">
+                  <strong id="preview-error-title">Could not preview route</strong>
+                  <p id="preview-error-msg">Check your API key or route link and try again.</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-ghost" id="retry-preview-btn">Retry</button>
+              </div>
+            </div>
+
+            <div class="inspector-scroll">
+              <!-- Group 1: Pacing & Output -->
+              <fieldset class="dock-group">
+                <legend class="dock-group-label">Pacing &amp; Output</legend>
+
+                <div class="dock-field">
+                  <label class="control-label" for="sampling-interval">
+                    <span>Camera spacing</span>
+                    <small>Distance between frames</small>
+                  </label>
+                  <select id="sampling-interval">
+                    <option value="10">Ultra dense (every 10 m)</option>
+                    <option value="50">Dense (every 50 m)</option>
+                    <option value="100" selected>Balanced (every 100 m)</option>
+                    <option value="250">Moderate (every 250 m)</option>
+                    <option value="500">Sparse (every 500 m)</option>
+                    <option value="1000">Scenic (every 1 km)</option>
+                  </select>
+                </div>
+
+                <div class="dock-field">
+                  <div class="control-label">
+                    <label for="video-fps">Playback speed</label>
+                    <output id="fps-value" for="video-fps">10 fps</output>
+                  </div>
+                  <input type="range" id="video-fps" min="1" max="30" value="10" step="1">
+                  <div class="range-ticks" aria-hidden="true"><span>1 fps</span><span>15 fps</span><span>30 fps</span></div>
+                </div>
+
+                <div class="dock-field">
+                  <label class="control-label" for="image-resolution">
+                    <span>Resolution</span>
+                    <small>Frame dimensions</small>
+                  </label>
+                  <select id="image-resolution">
+                    <option value="640x480" selected>640×480 SD (fastest)</option>
+                    <option value="1024x768">1024×768 HD (4:3)</option>
+                    <option value="1280x720">1280×720 HD (16:9)</option>
+                    <option value="1920x1080">1920×1080 Full HD</option>
+                  </select>
+                </div>
+
+                <div class="dock-field">
+                  <label class="control-label" for="min-capture-year">
+                    <span>Capture era filter</span>
+                    <small>Skip older Street View</small>
+                  </label>
+                  <select id="min-capture-year">
+                    <option value="0" selected>Any capture year</option>
+                    <option value="2016">2016 or newer</option>
+                    <option value="2018">2018 or newer</option>
+                    <option value="2020">2020 or newer</option>
+                    <option value="2022">2022 or newer</option>
+                    <option value="2024">2024 or newer</option>
+                  </select>
+                </div>
+              </fieldset>
+
+              <!-- Group 2: Camera View -->
+              <fieldset class="dock-group">
+                <legend class="dock-group-label">Camera View</legend>
+
+                <div class="viewfinder-box" id="viewfinder-box">
+                  <div class="viewfinder-head">
+                    <span class="viewfinder-label">Live 360° street viewfinder</span>
+                    <button type="button" class="btn btn-sm btn-ghost" id="open-framing-modal-btn" aria-haspopup="dialog">
+                      <svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg>
+                      <span>360° Studio</span>
+                    </button>
+                  </div>
+                  <div class="viewfinder-canvas-wrap">
+                    <canvas id="camera-viewfinder-canvas" width="380" height="214" aria-label="Interactive 360 degree camera framing preview"></canvas>
+                    <span class="viewfinder-loading" id="viewfinder-loading">Loading CC0 street sphere…</span>
+                    <span class="viewfinder-badge" id="viewfinder-badge">Yaw 0° · Pitch 0° · FOV 90°</span>
+                  </div>
+                </div>
+
+                <div class="dock-field">
+                  <div class="control-label">
+                    <span id="camera-dir-label">Direction relative to travel</span>
+                    <output id="heading-offset-readout">0° Forward</output>
+                  </div>
+                  <div class="direction-rig" id="direction-rig" data-dir="0" role="group" aria-labelledby="camera-dir-label">
+                    <button type="button" class="dir-btn dir-fwd on" data-heading-offset="0" aria-pressed="true">
+                      <span class="dir-arrow" aria-hidden="true">↑</span>
+                      <span>Forward</span>
+                    </button>
+                    <button type="button" class="dir-btn dir-left" data-heading-offset="-90" aria-pressed="false">
+                      <span class="dir-arrow" aria-hidden="true">←</span>
+                      <span>Left</span>
+                    </button>
+                    <div class="dir-hub" aria-hidden="true" title="Travel direction indicator">
+                      <svg viewBox="0 0 48 48" width="44" height="44">
+                        <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(148,190,218,0.22)" stroke-width="1.5"/>
+                        <path class="dir-fov" d="M24 24 L13 6 A21 21 0 0 1 35 6 Z" fill="rgba(255,106,0,0.28)" stroke="#ff6a00" stroke-width="1.2"/>
+                        <path d="M24 33 V16 M19.5 20.5 L24 15.5 L28.5 20.5" fill="none" stroke="#f1f5f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="24" cy="24" r="3" fill="#ff6a00"/>
+                      </svg>
+                    </div>
+                    <button type="button" class="dir-btn dir-right" data-heading-offset="90" aria-pressed="false">
+                      <span>Right</span>
+                      <span class="dir-arrow" aria-hidden="true">→</span>
+                    </button>
+                    <button type="button" class="dir-btn dir-rear" data-heading-offset="180" aria-pressed="false">
+                      <span class="dir-arrow" aria-hidden="true">↓</span>
+                      <span>Rear</span>
+                    </button>
+                  </div>
+                  <input type="range" id="camera-heading-offset" min="-180" max="180" value="0" step="5" class="sr-only" tabindex="-1" aria-hidden="true">
+                </div>
+
+                <div class="dock-field">
+                  <div class="control-label">
+                    <label for="camera-pitch">Camera vertical tilt</label>
+                    <output id="pitch-value" for="camera-pitch">0°</output>
+                  </div>
+                  <input type="range" id="camera-pitch" min="-20" max="20" value="0" step="1">
+                  <div class="range-ticks" aria-hidden="true"><span>-20° Road</span><span>0° Horizon</span><span>+20° Sky</span></div>
+                </div>
+
+                <div class="dock-field">
+                  <div class="control-label">
+                    <label for="camera-fov">Lens field of view (FOV)</label>
+                    <output id="fov-value" for="camera-fov">90° (Std)</output>
+                  </div>
+                  <input type="range" id="camera-fov" min="20" max="120" value="90" step="5">
+                  <div class="range-ticks" aria-hidden="true"><span>20° Telephoto</span><span>90° Normal</span><span>120° Ultra-wide</span></div>
+                </div>
+
+                <div class="dock-field">
+                  <label class="control-label" for="search-radius">
+                    <span>Panorama snap radius</span>
+                    <small>Tighter stays on route; wider helps rurally</small>
+                  </label>
+                  <select id="search-radius">
+                    <option value="5">Pinpoint (5 m)</option>
+                    <option value="10">Ultra tight (10 m)</option>
+                    <option value="20">Tight (20 m)</option>
+                    <option value="50" selected>Standard (50 m)</option>
+                    <option value="100">Wide (100 m)</option>
+                  </select>
+                </div>
+
+                <label class="toggle-card" for="heading-smoothing">
+                  <span class="toggle-card-text">
+                    <strong>Smooth camera turns</strong>
+                    <small>Dampens sharp yaw spikes around tight corners</small>
+                  </span>
+                  <input type="checkbox" id="heading-smoothing">
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+              </fieldset>
+
+              <!-- Group 3: Enhancements -->
+              <fieldset class="dock-group">
+                <legend class="dock-group-label">Enhancements &amp; Overlays</legend>
+
+                <div class="dock-field">
+                  <label class="control-label" for="motion-mode">
+                    <span>Frame motion smoothing</span>
+                    <small>Softens transitions</small>
+                  </label>
+                  <select id="motion-mode">
+                    <option value="none" selected>Crisp keyframes (fastest)</option>
+                    <option value="crossfade">Crossfade blend (tblend)</option>
+                    <option value="minterpolate">Optical motion blend (2× FPS)</option>
+                  </select>
+                </div>
+
+                <label class="toggle-card" for="gif-export">
+                  <span class="toggle-card-text">
+                    <strong>Export animated GIF</strong>
+                    <small>Creates a looping animated GIF alongside MP4</small>
+                  </span>
+                  <input type="checkbox" id="gif-export" checked>
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+
+                <label class="toggle-card" for="speed-hud">
+                  <span class="toggle-card-text">
+                    <strong>Burn speed HUD</strong>
+                    <small>Estimated speed in top-right (bold sans-serif)</small>
+                  </span>
+                  <input type="checkbox" id="speed-hud">
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+
+                <label class="toggle-card" for="date-overlay">
+                  <span class="toggle-card-text">
+                    <strong>Burn capture date / era</strong>
+                    <small>Shows pano YYYY-MM in bottom-left per frame</small>
+                  </span>
+                  <input type="checkbox" id="date-overlay">
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+
+                <label class="toggle-card" for="minimap-overlay">
+                  <span class="toggle-card-text">
+                    <strong>Burn PiP route minimap</strong>
+                    <small>Animated route trace card in bottom-right</small>
+                  </span>
+                  <input type="checkbox" id="minimap-overlay">
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+
+                <div class="dock-field">
+                  <div class="control-label">
+                    <label for="overlay-text">Title overlay</label>
+                    <span class="char-count" id="overlay-char-count">0 / 80</span>
+                  </div>
+                  <input type="text" id="overlay-text" maxlength="80" placeholder="e.g. Pacific Coast Roadtrip">
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="dock-cta">
+              <p class="cost-note" id="cost-estimate">
+                <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                <span>≈ 1,000 frames · $7.00 per 100 km at this spacing</span>
+              </p>
+              <button type="button" class="btn btn-primary btn-drive" id="start-drive-btn">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <svg class="icon btn-play-icon" aria-hidden="true"><use href="#i-play"></use></svg>
+                <span class="btn-label">Start recording</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- ========== ACT 3 · GENERATE — Mission Control + Live Map ========== -->
+        <div class="act act-generate" id="act-generate" hidden>
+          <div class="generate-panel">
+            <div class="gen-head">
+              <div>
+                <h2 class="gen-title" id="gen-route-title">Building timelapse</h2>
+              </div>
+              <div class="gen-timer-wrap">
+                <span class="gen-timer" id="generate-elapsed" aria-label="Elapsed time">00:00</span>
+                <button type="button" class="btn btn-sm btn-danger" id="cancel-btn">
+                  <svg class="icon" aria-hidden="true"><use href="#i-stop"></use></svg>
+                  <span>Cancel</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress Card -->
+            <div class="cine-card">
+              <div class="cine-top">
+                <span class="cine-status" id="cine-note" role="status" aria-live="polite">Initializing pipeline…</span>
+                <strong class="cine-pct-badge" id="cine-pct">0%</strong>
+              </div>
+              <div class="cine-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cine-progressbar">
+                <div class="cine-fill is-indeterminate" id="cine-fill"></div>
+              </div>
+              <div class="gen-telemetry-row">
+                <span>Frames: <strong id="frame-counter">0</strong><small id="frame-total-label"> / —</small></span>
+                <span>Skipped gaps: <strong id="gen-gaps-count">0</strong></span>
+              </div>
+            </div>
+
+            <!-- 5-Stage Pipeline Stepper -->
+            <ol class="pipeline-stepper" id="pipeline-ribbon" aria-label="Pipeline stages">
+              <li class="ribbon-step" data-stage="resolve">
+                <span class="ribbon-dot"><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg></span>
+                <div class="ribbon-copy">
+                  <strong>Resolve route link</strong>
+                  <small>Expanding URL &amp; parsing waypoints</small>
+                </div>
+              </li>
+              <li class="ribbon-step" data-stage="route">
+                <span class="ribbon-dot"><svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg></span>
+                <div class="ribbon-copy">
+                  <strong>Trace &amp; sample path</strong>
+                  <small>Calculating camera coordinates &amp; bearings</small>
+                </div>
+              </li>
+              <li class="ribbon-step" data-stage="coverage">
+                <span class="ribbon-dot"><svg class="icon" aria-hidden="true"><use href="#i-radar"></use></svg></span>
+                <div class="ribbon-copy">
+                  <strong>Verify Street View coverage</strong>
+                  <small>Free metadata check to skip dead zones</small>
+                </div>
+              </li>
+              <li class="ribbon-step" data-stage="download">
+                <span class="ribbon-dot"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg></span>
+                <div class="ribbon-copy">
+                  <strong>Capture camera frames</strong>
+                  <small>Downloading Street View panoramas in parallel</small>
+                </div>
+              </li>
+              <li class="ribbon-step" data-stage="compile">
+                <span class="ribbon-dot"><svg class="icon" aria-hidden="true"><use href="#i-reel"></use></svg></span>
+                <div class="ribbon-copy">
+                  <strong>Encode MP4 &amp; GIF</strong>
+                  <small>Stitching sequence with FFmpeg</small>
+                </div>
+              </li>
+            </ol>
+
+            <!-- Live Frame Flipbook -->
+            <div class="flipbook" id="flipbook">
+              <div class="flip-stage">
+                <img id="frame-preview-img" class="flip-img hidden" alt="Latest captured Street View frame">
+                <div class="flip-shimmer" id="flip-shimmer" aria-hidden="true">
+                  <div class="flip-shimmer-grid">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <p class="flip-shimmer-text" id="flip-shimmer-text">Waiting for first captured frame…</p>
+                </div>
+                <div class="compile-loader hidden" id="compile-loader" aria-hidden="true">
+                  <span class="reel-spinner"></span>
+                  <strong>Encoding video with FFmpeg…</strong>
+                  <small>Applying framerate &amp; filters</small>
+                </div>
+              </div>
+              <div class="flip-footer">
+                <span>Live capture preview</span>
+                <span class="flip-odo"><span id="flip-odo-cur">0</span><small> / 0 frames</small></span>
+              </div>
+            </div>
+
+            <!-- Pipeline Error Recovery Card -->
+            <div class="gen-error-card hidden" id="generate-error-card" role="alert">
+              <div class="gen-error-head">
+                <svg class="icon" aria-hidden="true"><use href="#i-warn"></use></svg>
+                <strong id="gen-error-title">Generation failed</strong>
+              </div>
+              <p id="gen-error-msg">An unexpected error occurred during processing.</p>
+              <div class="gen-error-actions">
+                <button type="button" class="btn btn-sm btn-primary" id="gen-retry-btn">
+                  <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg> Retry
+                </button>
+                <button type="button" class="btn btn-sm btn-ghost" id="gen-back-look-btn">Adjust settings</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== ACT 4 · WATCH — Synchronized Theater + Live Map ========== -->
+        <div class="act act-watch" id="act-watch" hidden>
+          <div class="watch-theater">
+            <div class="watch-header">
+              <div>
+                <h2 class="watch-title" id="watch-route-title">Timelapse playback</h2>
+              </div>
+              <button type="button" class="btn btn-sm btn-ghost" id="watch-map-toggle" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#i-expand"></use></svg>
+                <span>Focus video</span>
+              </button>
+            </div>
+
+            <div class="player-shell" id="player-shell">
+              <video id="output-video" controls loop playsinline></video>
+              <div class="video-loader hidden" id="video-loader" role="status" aria-live="polite">
+                <span class="spinner spinner-lg" aria-hidden="true"></span>
+                <span>Loading video stream…</span>
+              </div>
+            </div>
+
+            <!-- Synchronized Frame Scrubber -->
+            <div class="watch-scrubber hidden" id="scrubber-container">
+              <div class="scrub-thumb-wrap" id="scrub-thumb-wrap">
+                <img id="frame-scrub-thumb" class="scrub-thumb hidden" alt="Selected frame preview">
+                <div class="scrub-thumb-skeleton" id="scrub-thumb-skeleton" aria-hidden="true"></div>
+              </div>
+              <button type="button" class="scrubber-icon-btn" id="scrubber-prev-btn" aria-label="Previous frame">
+                <svg class="icon" aria-hidden="true"><use href="#i-step-back"></use></svg>
+              </button>
+              <div class="scrub-track-col">
+                <input type="range" id="frame-scrubber" min="0" max="0" value="0" step="1" aria-label="Frame position">
+                <div class="scrub-labels">
+                  <span>Start</span>
+                  <span id="scrubber-current-label">Frame 1 / 0</span>
+                  <span>End</span>
+                </div>
+              </div>
+              <button type="button" class="scrubber-icon-btn" id="scrubber-next-btn" aria-label="Next frame">
+                <svg class="icon" aria-hidden="true"><use href="#i-step-fwd"></use></svg>
+              </button>
+            </div>
+
+            <!-- Export & Navigation Actions -->
+            <div class="download-row">
+              <button type="button" class="btn btn-success" id="download-btn" disabled>
+                <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                <span>Download MP4</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="gif-download-btn" hidden disabled>
+                <svg class="icon" aria-hidden="true"><use href="#i-gif"></use></svg>
+                <span>Download GIF</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="watch-edit-btn">
+                <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+                <span>Tweak settings</span>
+              </button>
+              <button type="button" class="btn btn-primary" id="new-journey-btn">
+                <svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg>
+                <span>Start New Journey</span>
+              </button>
+            </div>
+
+            <p class="watch-hint" id="watch-hint">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+              <span>Playback and scrubbing stay synchronized with the companion map on the right. Missing Street View gaps are skipped cleanly.</span>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Street&nbsp;View&nbsp;Journey · Route timelapse studio powered by Google Maps Platform &amp; FFmpeg.</p>
+    </footer>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <!-- ================= Saved History Modal ================= -->
+  <dialog class="modal modal-wide" id="history-modal" aria-labelledby="history-modal-title">
+    <div class="modal-header">
+      <h2 id="history-modal-title"><svg class="icon" aria-hidden="true"><use href="#i-clap"></use></svg> Saved journeys</h2>
+      <button type="button" class="modal-close" data-close="history-modal" aria-label="Close saved journeys">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="muted-note">Timelapses saved in the local SQLite database. Replay any journey with full map sync, download MP4/GIF files, or delete entries.</p>
+      <div class="history-list" id="history-body">
+        <div class="empty-state" id="history-empty">
+          <div class="empty-state-icon"><svg class="icon" aria-hidden="true"><use href="#i-film"></use></svg></div>
+          <strong>No saved journeys yet</strong>
+          <p>Record a timelapse and it will stay saved here even after restarting the server.</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" id="clear-history-btn">
+        <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg> Clear history
+      </button>
+      <button type="button" class="btn btn-primary" data-close="history-modal">Done</button>
+    </div>
+  </dialog>
+
+  <!-- ================= Activity Log Modal ================= -->
+  <dialog class="modal modal-wide" id="logs-modal" aria-labelledby="logs-modal-title">
+    <div class="modal-header">
+      <h2 id="logs-modal-title"><svg class="icon" aria-hidden="true"><use href="#i-terminal"></use></svg> Activity log</h2>
+      <button type="button" class="modal-close" data-close="logs-modal" aria-label="Close activity log">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="console-output" id="console-output" role="log" aria-label="Activity log output"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" id="copy-logs-btn">
+        <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Copy log
+      </button>
+      <button type="button" class="btn btn-ghost" id="clear-logs-btn">
+        <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg> Clear log
+      </button>
+      <button type="button" class="btn btn-primary" data-close="logs-modal">Close</button>
+    </div>
+  </dialog>
+
+  <!-- ================= Settings Modal (API key + interface prefs) ================= -->
+  <dialog class="modal" id="settings-modal" aria-labelledby="settings-modal-title">
+    <div class="modal-header">
+      <h2 id="settings-modal-title"><svg class="icon" aria-hidden="true"><use href="#i-gears"></use></svg> Settings</h2>
+      <button type="button" class="modal-close" data-close="settings-modal" aria-label="Close settings">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+
+    <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+      <button type="button" class="settings-tab" role="tab" id="tab-api" aria-controls="panel-api" aria-selected="true">
+        <svg class="icon" aria-hidden="true"><use href="#i-key"></use></svg> API Key
+      </button>
+      <button type="button" class="settings-tab" role="tab" id="tab-interface" aria-controls="panel-interface" aria-selected="false" tabindex="-1">
+        <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg> Interface
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="settings-panel active" id="panel-api" role="tabpanel" aria-labelledby="tab-api">
+        <div class="guide-note guide-note-info hidden" id="settings-demo-note">
+          <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+          <span>This server is running in <strong>Demo mode</strong> with a server-side API key. You only need to enter a personal key if you want to override it.</span>
+        </div>
+
+        <form class="form-group" id="api-key-form" onsubmit="return false">
+          <label for="settings-api-key">Google Maps API key</label>
+          <div class="input-with-icon">
+            <svg class="icon input-icon" aria-hidden="true"><use href="#i-key"></use></svg>
+            <input type="password" id="settings-api-key" autocomplete="off" spellcheck="false" placeholder="AIzaSy...">
+            <button type="button" class="input-btn" id="settings-key-toggle" aria-label="Show API key" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+            </button>
+          </div>
+          <p class="input-subtext text-warning" id="settings-key-msg">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="#i-warn"></use></svg>
+            Not set. The app cannot load routes or images without a key.
+          </p>
+        </form>
+        <p class="muted-note">
+          Stored locally in this browser only and forwarded exclusively to your local server for Google API calls.
+          Need a key? Open the <strong>API Guide</strong> for a five-minute walkthrough.
+        </p>
+        <div class="settings-row">
+          <span class="settings-row-text">
+            <label class="settings-row-label" for="settings-forget-key">Forget key when tab closes</label>
+            <span class="settings-row-desc">Recommended on shared computers.</span>
+          </span>
+          <span class="switch"><input type="checkbox" id="settings-forget-key"><span class="switch-track" aria-hidden="true"></span></span>
+        </div>
+      </div>
+
+      <div class="settings-panel" id="panel-interface" role="tabpanel" aria-labelledby="tab-interface">
+        <p class="muted-note">Your Configure-act camera and output choices are remembered automatically across visits.</p>
+
+        <div class="settings-row settings-row-stack">
+          <span class="settings-row-text">
+            <span class="settings-row-label">Accent color</span>
+            <span class="settings-row-desc">Highlights primary buttons, active route lines, and progress.</span>
+          </span>
+          <div class="accent-swatches" id="accent-swatches" role="radiogroup" aria-label="Accent color">
+            <button type="button" class="swatch-btn is-selected" data-accent="brand" aria-label="Brand orange" title="Brand orange" style="--sw:#c84400"></button>
+            <button type="button" class="swatch-btn" data-accent="indigo" aria-label="Indigo" title="Indigo" style="--sw:#4f46e5"></button>
+            <button type="button" class="swatch-btn" data-accent="cyan" aria-label="Cyan" title="Cyan" style="--sw:#0e7490"></button>
+            <button type="button" class="swatch-btn" data-accent="emerald" aria-label="Emerald" title="Emerald" style="--sw:#047857"></button>
+            <button type="button" class="swatch-btn" data-accent="amber" aria-label="Amber" title="Amber" style="--sw:#b45309"></button>
+            <button type="button" class="swatch-btn" data-accent="rose" aria-label="Rose" title="Rose" style="--sw:#e11d48"></button>
+          </div>
+          <select id="settings-accent" class="sr-only" tabindex="-1" aria-hidden="true">
+            <option value="brand" selected>Brand orange</option>
+            <option value="indigo">Indigo</option>
+            <option value="cyan">Cyan</option>
+            <option value="emerald">Emerald</option>
+            <option value="amber">Amber</option>
+            <option value="rose">Rose</option>
+          </select>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-row-text">
+            <label class="settings-row-label" for="settings-map-style">Default map style</label>
+            <span class="settings-row-desc">Base map layer for Configure, Generate, and Watch views.</span>
+          </span>
+          <select id="settings-map-style">
+            <option value="roadmap" selected>Roadmap</option>
+            <option value="satellite">Satellite</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="terrain">Terrain</option>
+          </select>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-row-text">
+            <label class="settings-row-label" for="settings-reduced-motion">Reduce motion</label>
+            <span class="settings-row-desc">Replaces spatial transitions with gentle fades. OS preference is honored too.</span>
+          </span>
+          <span class="switch"><input type="checkbox" id="settings-reduced-motion"><span class="switch-track" aria-hidden="true"></span></span>
+        </div>
+
+        <div class="settings-row">
+          <span class="settings-row-text">
+            <label class="settings-row-label" for="settings-confirm-cancel">Ask before cancelling</label>
+            <span class="settings-row-desc">Show confirmation dialog before aborting an active render.</span>
+          </span>
+          <span class="switch"><input type="checkbox" id="settings-confirm-cancel" checked><span class="switch-track" aria-hidden="true"></span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" data-close="settings-modal">Cancel</button>
+      <button type="button" class="btn btn-primary" id="settings-save-btn">Save settings</button>
+    </div>
+  </dialog>
+
+  <!-- ================= API Guide Modal ================= -->
+  <dialog class="modal" id="guide-modal" aria-labelledby="guide-modal-title">
+    <div class="modal-header">
+      <h2 id="guide-modal-title"><svg class="icon" aria-hidden="true"><use href="#i-help"></use></svg> Getting a Google Maps API Key</h2>
+      <button type="button" class="modal-close" data-close="guide-modal" aria-label="Close guide">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="muted-note">Four Google Maps APIs power this studio. Metadata checking is free; the others bill only after Google's monthly credit runs out.</p>
+
+      <div class="table-scroll">
+        <table class="required-apis-table">
+          <thead>
+            <tr><th scope="col">API</th><th scope="col">Purpose</th><th scope="col">Pricing</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Directions API</td><td>Converts route links into map geometry</td><td>$5 / 1,000 routes</td></tr>
+            <tr><td>Street View Static API</td><td>Captures each road frame</td><td>$7 / 1,000 frames</td></tr>
+            <tr><td>Street View Metadata API</td><td>Detects gaps before downloading</td><td class="api-free">Free</td></tr>
+            <tr><td>Maps JavaScript API</td><td>Renders the interactive map</td><td>$7 / 1,000 loads</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-note guide-note-info">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <span>Google gives every billing account $200 of monthly Maps credit (~28,000 frames), so typical personal use stays free.</span>
+      </div>
+
+      <div class="guide-step"><span class="guide-step-num">1</span><div class="guide-step-content">Open <strong><a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a></strong> and sign in with a Google account.</div></div>
+      <div class="guide-step"><span class="guide-step-num">2</span><div class="guide-step-content">Open the project selector at the top and choose <strong>New Project</strong> (for example, <code>Street View Timelapse</code>).</div></div>
+      <div class="guide-step"><span class="guide-step-num">3</span><div class="guide-step-content">Attach a billing account when prompted to unlock the Maps Platform APIs.</div></div>
+      <div class="guide-step"><span class="guide-step-num">4</span><div class="guide-step-content">Go to <strong>APIs &amp; Services &gt; Library</strong> and enable <code>Directions API</code>, <code>Street View Static API</code>, and <code>Maps JavaScript API</code>.</div></div>
+      <div class="guide-step"><span class="guide-step-num">5</span><div class="guide-step-content">Open <strong>APIs &amp; Services &gt; Credentials</strong>, choose <strong>Create Credentials &gt; API Key</strong>, and copy the <code>AIzaSy…</code> key.</div></div>
+      <div class="guide-step"><span class="guide-step-num">6</span><div class="guide-step-content">Edit the key and restrict it under <strong>API restrictions</strong> to only the three APIs above.</div></div>
+      <div class="guide-step"><span class="guide-step-num">7</span><div class="guide-step-content">Paste the key into <strong>Settings &gt; API Key</strong> and inspect your first route.</div></div>
+
+      <div class="guide-note guide-note-warn">
+        <svg class="icon" aria-hidden="true"><use href="#i-warn"></use></svg>
+        <span>Treat your API key like a password. Keep API restrictions active and rotate it immediately if exposed.</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" data-close="guide-modal">Got it</button>
+    </div>
+  </dialog>
+
+  <!-- ================= Direction URL Guide Modal ================= -->
+  <dialog class="modal modal-wide" id="url-guide-modal" aria-labelledby="url-guide-modal-title">
+    <div class="modal-header">
+      <h2 id="url-guide-modal-title"><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg> How to Get a Google Maps Direction URL</h2>
+      <button type="button" class="modal-close" data-close="url-guide-modal" aria-label="Close direction URL guide">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="muted-note">You can paste either a full browser directions link (<code>/maps/dir/...</code>) or a shortened link (<code>maps.app.goo.gl/...</code>) from desktop or mobile.</p>
+
+      <div class="url-guide-list">
+        <article class="url-guide-card">
+          <div class="url-guide-card-head">
+            <span class="guide-step-num">1</span>
+            <div>
+              <strong>Open Google Maps and create a Directions route</strong>
+              <p>Go to <a href="https://maps.google.com/" target="_blank" rel="noopener noreferrer">maps.google.com</a> (or the Google Maps app), click <strong>Directions</strong>, and enter your starting point and destination (optional stops/waypoints work too).</p>
+            </div>
+          </div>
+          <img class="url-guide-shot" src="/images/url-guide-step1.png" alt="Example screenshot showing Google Maps Directions panel with start, destination, and blue route path" width="720" height="390" loading="lazy">
+        </article>
+
+        <article class="url-guide-card">
+          <div class="url-guide-card-head">
+            <span class="guide-step-num">2</span>
+            <div>
+              <strong>Option A (Desktop): Copy the URL from your browser address bar</strong>
+              <p>Once the route appears on the map, copy the full URL from your address bar. Look for <code>/maps/dir/Origin/Destination/...</code> inside the link.</p>
+            </div>
+          </div>
+          <img class="url-guide-shot" src="/images/url-guide-step2.png" alt="Example screenshot highlighting a Google Maps /maps/dir/ route URL in the browser address bar" width="720" height="390" loading="lazy">
+        </article>
+
+        <article class="url-guide-card">
+          <div class="url-guide-card-head">
+            <span class="guide-step-num">3</span>
+            <div>
+              <strong>Option B (Desktop or Mobile): Use Share &gt; Copy link</strong>
+              <p>Tap <strong>Share directions</strong> on mobile (or <strong>Menu &gt; Share or embed map</strong> on desktop) and copy the short <code>https://maps.app.goo.gl/...</code> link. Street View Journey expands short links automatically.</p>
+            </div>
+          </div>
+          <img class="url-guide-shot" src="/images/url-guide-step3.png" alt="Example screenshot showing the Google Maps Share route dialog with a short maps.app.goo.gl link and Copy link button" width="720" height="390" loading="lazy">
+        </article>
+      </div>
+
+      <div class="guide-note guide-note-info">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <span>Avoid single-place pin links (<code>/maps/place/...</code>) without a start and destination. Street View Journey needs a two-point route to sample frames along the road.</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" data-close="url-guide-modal">Got it</button>
+    </div>
+  </dialog>
+
+  <!-- ================= 360 Camera Framing Studio Modal ================= -->
+  <dialog class="modal modal-wide" id="framing-modal" aria-labelledby="framing-modal-title">
+    <div class="modal-header">
+      <h2 id="framing-modal-title"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg> 360° Camera Framing Studio</h2>
+      <button type="button" class="modal-close" data-close="framing-modal" aria-label="Close framing studio">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="modal-body framing-modal-body">
+      <div class="framing-viewport-wrap">
+        <canvas id="framing-modal-canvas" width="760" height="428" aria-label="Interactive 360 degree street panorama viewport"></canvas>
+        <div class="framing-grid-overlay" id="framing-grid-overlay" aria-hidden="true"></div>
+        <span class="viewfinder-loading" id="framing-modal-loading">Loading CC0 360° panorama…</span>
+        <span class="framing-drag-tip">Drag to aim yaw &amp; pitch · Scroll to adjust lens FOV</span>
+      </div>
+
+      <div class="framing-presets-row" role="group" aria-label="Quick camera angle presets">
+        <button type="button" class="btn btn-sm btn-ghost" data-framing-preset="-90">Left (-90°)</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-framing-preset="-45">Front-Left (-45°)</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-framing-preset="0">Forward (0°)</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-framing-preset="45">Front-Right (+45°)</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-framing-preset="90">Right (+90°)</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-framing-preset="180">Rear (180°)</button>
+      </div>
+
+      <div class="framing-sliders-grid">
+        <div class="dock-field">
+          <div class="control-label">
+            <label for="framing-yaw-slider">Yaw offset</label>
+            <output id="framing-yaw-val">0°</output>
+          </div>
+          <input type="range" id="framing-yaw-slider" min="-180" max="180" value="0" step="1">
+        </div>
+        <div class="dock-field">
+          <div class="control-label">
+            <label for="framing-pitch-slider">Vertical pitch</label>
+            <output id="framing-pitch-val">0°</output>
+          </div>
+          <input type="range" id="framing-pitch-slider" min="-20" max="20" value="0" step="1">
+        </div>
+        <div class="dock-field">
+          <div class="control-label">
+            <label for="framing-fov-slider">Field of view (FOV)</label>
+            <output id="framing-fov-val">90°</output>
+          </div>
+          <input type="range" id="framing-fov-slider" min="20" max="120" value="90" step="1">
+        </div>
+      </div>
+
+      <div class="framing-meta-row">
+        <label class="framing-grid-check">
+          <input type="checkbox" id="framing-grid-toggle" checked>
+          <span>Show rule-of-thirds composition grid</span>
+        </label>
+        <span class="framing-credit">Reference sphere: CC0 Public Domain urban street panorama (Poly Haven)</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" id="framing-reset-btn">Reset (0° / 0° / 90° FOV)</button>
+      <button type="button" class="btn btn-primary" data-close="framing-modal">Apply framing</button>
+    </div>
+  </dialog>
+
+  <!-- ================= Cancel Confirmation Modal ================= -->
+  <dialog class="modal modal-confirm" id="confirm-cancel-modal" aria-labelledby="confirm-cancel-title">
+    <div class="modal-body confirm-body">
+      <div class="confirm-glyph"><svg class="icon" aria-hidden="true"><use href="#i-warn"></use></svg></div>
+      <h2 id="confirm-cancel-title">Stop generating this timelapse?</h2>
+      <p>The server will discard downloaded frames and stop all further billable Google API calls. This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel-dismiss">Keep generating</button>
+        <button type="button" class="btn btn-danger" id="confirm-cancel-btn">Stop generating</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

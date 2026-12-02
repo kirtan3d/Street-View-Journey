@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Street View Journey — Design Tokens
+   Obsidian Slate + Deep Teal (#004c6e) + Road Orange (#ff6a00)
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Brand & Accent (aligned with icon mark: deep teal #004c6e + road orange #ff6a00) */
+  --brand: #004c6e;
+  --brand-strong: #0072a3;
+  --secondary: #ff6a00;
+  --secondary-hover: #e05e00;
+  --secondary-soft: #ffb380;
+
+  /* Active accent tokens (contrast-verified >= 4.5:1 with #fff) */
+  --primary: #c84400;
+  --primary-hover: #a83500;
+  --primary-glow: rgba(255, 106, 0, 0.28);
+  --primary-tint: rgba(200, 68, 0, 0.16);
+  --primary-ring: rgba(255, 179, 128, 0.45);
+
+  /* Surfaces (anchored in deep coastal teal-navy #004c6e) */
+  --bg-page: #050c14;
+  --bg-raised: #091522;
+  --bg-card: #0e1f30;
+  --bg-card-glass: rgba(9, 21, 34, 0.92);
+  --bg-inset: #06101a;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.10);
+
+  /* Content (AA contrast-checked against #050c14 .. #0e1f30) */
+  --text-main: #f1f5f9;
+  --text-muted: #a3b8cc;
+  --text-faint: #859cb3;
+
+  /* Borders (UI input boundaries verified >= 3.1:1) */
+  --border-card: rgba(130, 174, 204, 0.18);
+  --border-strong: rgba(148, 190, 218, 0.34);
+  --border-input: rgba(176, 196, 224, 0.46);
+
+  /* Semantic */
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --info: #67e8f9;
+
+  /* Focus */
+  --border-focus: #ffb380;
+  --shadow-focus: 0 0 0 3px rgba(255, 106, 0, 0.25);
+
+  /* Elevation */
+  --shadow-card: 0 12px 32px rgba(2, 6, 14, 0.45);
+  --shadow-pop: 0 24px 60px rgba(2, 6, 14, 0.65);
+  --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 6px 18px rgba(2, 6, 14, 0.35);
+
+  /* Radii (varied by hierarchy) */
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --radius-sm: 7px;
+
+  /* Motion scale */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-medium: 280ms;
+  --motion-slow: 360ms;
+
+  /* Typography */
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+
+  /* Spacing rhythm */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+
+  /* Z-index scale */
+  --z-map: 1;
+  --z-map-ui: 5;
+  --z-panel: 10;
+  --z-topbar: 20;
+  --z-toast: 90;
+}
