@@ -8,6 +8,7 @@ data/
 # Environment / secrets
 .env
 .env.*
+!.env.example
 *.key
 
 # OS junk

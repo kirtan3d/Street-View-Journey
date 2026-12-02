@@ -11,13 +11,13 @@ Thank you for helping improve **Street View Journey**! Contributions of bug fixe
 ## Local Development
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/street-view-journey.git
-cd street-view-journey
+git clone https://github.com/kirtan3d/Street-View-Journey.git
+cd Street-View-Journey
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. The frontend uses native ES modules with zero build step—edits in `public/` take effect on browser refresh.
+Open `http://localhost:3000`. The frontend uses native ES modules with no build step, so edits in `public/` take effect on browser refresh.
 
 ## Codebase Guidelines
 
