@@ -1,20 +1,22 @@
 /**
  * Route builder helpers:
  *   1. GPX / KML track importer (client-side XML parsing -> state.customCoords)
- *   2. Interactive map-click Origin/Waypoint/Destination route picker
+ *   2. Interactive map-click Origin/Waypoint/Destination route picker & editor
+ *      (add points by clicking map, drag pins to adjust, reorder or remove stops)
  *   3. Free Street View Coverage Dry-Run checker (Metadata API, $0)
  */
 import { DOM } from './dom.js';
 import { state } from './state.js';
 import { log } from './logger.js';
 import { showToast } from './toast.js';
-import { drawMissingCoordsOnMap } from './map-view.js';
+import { clearMapLayers, drawMissingCoordsOnMap, drawRoutePreview } from './map-view.js';
 import { START_COLOR, END_COLOR, ROUTE_COLOR } from './config.js';
 
 let pickClickListener = null;
 let pickedWaypoints = [];
 let pickerMarkers = [];
 let pickerPolyline = null;
+let editedFromPreview = false;
 
 /** Parse GPX or KML text into normalized { label, coords: [[lat, lng], ...] }. */
 export function parseTrackXml(xmlText, fileName = 'Imported Track') {
@@ -69,6 +71,53 @@ export function clearCustomTrack() {
   if (pill) pill.classList.add('hidden');
 }
 
+/** Extract lat,lng pairs if the current URL already contains coordinate path segments. */
+function parseLatLngSegmentsFromUrl(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    if (!u.pathname.includes('/dir/')) return [];
+    const segs = u.pathname.split('/dir/')[1]
+      .split('/')
+      .map((s) => decodeURIComponent(s).trim())
+      .filter((s) => s && !s.startsWith('@') && !s.startsWith('data='));
+    const pts = [];
+    for (const s of segs) {
+      const m = s.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+      if (!m) return [];
+      const lat = parseFloat(m[1]);
+      const lng = parseFloat(m[2]);
+      if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) pts.push([lat, lng]);
+    }
+    return pts.length >= 2 ? pts : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function hydrateExistingWaypoints() {
+  const fromUrl = parseLatLngSegmentsFromUrl(DOM.routeUrl?.value?.trim() || state.routeUrl || '');
+  if (fromUrl.length >= 2) return fromUrl.map(([lat, lng]) => [lat, lng]);
+
+  if (state.routePreview?.legsWaypoints?.length >= 2) {
+    return state.routePreview.legsWaypoints.map(([lat, lng]) => [lat, lng]);
+  }
+  if (state.routePreview?.points?.length >= 2) {
+    const pts = state.routePreview.points;
+    return [
+      [pts[0][0], pts[0][1]],
+      [pts[pts.length - 1][0], pts[pts.length - 1][1]]
+    ];
+  }
+  if (Array.isArray(state.customCoords) && state.customCoords.length >= 2) {
+    const pts = state.customCoords;
+    return [
+      [pts[0][0], pts[0][1]],
+      [pts[pts.length - 1][0], pts[pts.length - 1][1]]
+    ];
+  }
+  return [];
+}
+
 function clearPickerVisuals() {
   pickerMarkers.forEach((m) => { if (m) m.map = null; });
   pickerMarkers = [];
@@ -78,46 +127,151 @@ function clearPickerVisuals() {
   }
 }
 
-function renderPickerState() {
+function syncPickedPolylineAndListOnly() {
+  if (pickerPolyline) {
+    pickerPolyline.setPath(pickedWaypoints.map(([lat, lng]) => ({ lat, lng })));
+  }
+  renderPickerList();
+}
+
+function renderPickerList() {
   const list = document.getElementById('picker-points-list');
   const applyBtn = document.getElementById('picker-apply-btn');
   const undoBtn = document.getElementById('picker-undo-btn');
 
   if (undoBtn) undoBtn.disabled = pickedWaypoints.length === 0;
   if (applyBtn) applyBtn.disabled = pickedWaypoints.length < 2;
+  if (!list) return;
 
-  if (list) {
-    if (pickedWaypoints.length === 0) {
-      list.innerHTML = '<li class="picker-empty">Click anywhere on the map to place Start, optional Waypoints, and Destination.</li>';
-    } else {
-      list.innerHTML = pickedWaypoints.map((pt, idx) => {
-        const role = idx === 0
-          ? 'Start'
-          : (idx === pickedWaypoints.length - 1 ? 'Destination' : `Stop ${idx}`);
-        return `<li><strong>${role}</strong><span>${pt[0].toFixed(5)}, ${pt[1].toFixed(5)}</span></li>`;
-      }).join('');
-    }
+  if (pickedWaypoints.length === 0) {
+    list.innerHTML = '<li class="picker-empty">Click anywhere on the map to place Start, optional stops, and Destination.</li>';
+    return;
   }
 
+  list.innerHTML = '';
+  pickedWaypoints.forEach((pt, idx) => {
+    const li = document.createElement('li');
+    const isStart = idx === 0;
+    const isEnd = idx === pickedWaypoints.length - 1 && pickedWaypoints.length > 1;
+    const role = isStart ? 'Start' : (isEnd ? 'End' : `Stop ${idx}`);
+    const badgeColor = isStart ? START_COLOR : (isEnd ? END_COLOR : '#ff9f43');
+
+    const focusBtn = document.createElement('button');
+    focusBtn.type = 'button';
+    focusBtn.className = 'picker-coord-btn';
+    focusBtn.title = 'Center map on this waypoint';
+    const badge = document.createElement('span');
+    badge.className = 'picker-badge';
+    badge.style.background = badgeColor;
+    badge.textContent = isStart ? 'S' : (isEnd ? 'E' : String(idx));
+    const roleEl = document.createElement('strong');
+    roleEl.textContent = role;
+    const coordEl = document.createElement('span');
+    coordEl.className = 'picker-coords';
+    coordEl.textContent = `${pt[0].toFixed(5)}, ${pt[1].toFixed(5)}`;
+    focusBtn.append(badge, roleEl, coordEl);
+    focusBtn.addEventListener('click', () => {
+      if (state.mapReady && state.map) state.map.panTo({ lat: pt[0], lng: pt[1] });
+    });
+
+    const controls = document.createElement('div');
+    controls.className = 'picker-item-actions';
+
+    const upBtn = document.createElement('button');
+    upBtn.type = 'button';
+    upBtn.className = 'picker-mini-btn';
+    upBtn.textContent = '↑';
+    upBtn.setAttribute('aria-label', `Move ${role} up`);
+    upBtn.title = 'Move up';
+    upBtn.disabled = idx === 0;
+    upBtn.addEventListener('click', () => {
+      if (idx === 0) return;
+      [pickedWaypoints[idx - 1], pickedWaypoints[idx]] = [pickedWaypoints[idx], pickedWaypoints[idx - 1]];
+      renderPickerState();
+    });
+
+    const downBtn = document.createElement('button');
+    downBtn.type = 'button';
+    downBtn.className = 'picker-mini-btn';
+    downBtn.textContent = '↓';
+    downBtn.setAttribute('aria-label', `Move ${role} down`);
+    downBtn.title = 'Move down';
+    downBtn.disabled = idx === pickedWaypoints.length - 1;
+    downBtn.addEventListener('click', () => {
+      if (idx >= pickedWaypoints.length - 1) return;
+      [pickedWaypoints[idx], pickedWaypoints[idx + 1]] = [pickedWaypoints[idx + 1], pickedWaypoints[idx]];
+      renderPickerState();
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'picker-mini-btn picker-mini-del';
+    delBtn.textContent = '×';
+    delBtn.setAttribute('aria-label', `Remove ${role}`);
+    delBtn.title = 'Remove waypoint';
+    delBtn.addEventListener('click', () => {
+      pickedWaypoints.splice(idx, 1);
+      renderPickerState();
+    });
+
+    controls.append(upBtn, downBtn, delBtn);
+    li.append(focusBtn, controls);
+    list.appendChild(li);
+  });
+}
+
+function renderPickerState({ fitBounds = false } = {}) {
+  renderPickerList();
   clearPickerVisuals();
   if (!state.mapReady || !state.map || pickedWaypoints.length === 0) return;
 
+  const bounds = new google.maps.LatLngBounds();
+
   pickedWaypoints.forEach((pt, idx) => {
-    const color = idx === 0 ? START_COLOR : (idx === pickedWaypoints.length - 1 ? END_COLOR : '#ff9f43');
+    const isStart = idx === 0;
+    const isEnd = idx === pickedWaypoints.length - 1 && pickedWaypoints.length > 1;
+    const color = isStart ? START_COLOR : (isEnd ? END_COLOR : '#ff9f43');
+
     const pin = document.createElement('div');
-    pin.className = 'picker-map-pin';
+    pin.className = 'picker-map-pin is-draggable';
     pin.style.background = color;
-    pin.textContent = idx === 0 ? 'S' : (idx === pickedWaypoints.length - 1 ? 'E' : String(idx));
+    pin.textContent = isStart ? 'S' : (isEnd ? 'E' : String(idx));
+    pin.title = 'Drag to reposition waypoint';
     const wrap = document.createElement('div');
     wrap.style.cssText = 'position:relative;width:0;height:0;';
     pin.style.transform = 'translate(-50%,-50%)';
     wrap.appendChild(pin);
 
+    bounds.extend({ lat: pt[0], lng: pt[1] });
+
     if (google.maps.marker?.AdvancedMarkerElement) {
       const m = new google.maps.marker.AdvancedMarkerElement({
         position: { lat: pt[0], lng: pt[1] },
         map: state.map,
-        content: wrap
+        content: wrap,
+        gmpDraggable: true,
+        title: `${isStart ? 'Start' : (isEnd ? 'Destination' : `Stop ${idx}`)} (drag to move)`
+      });
+      m.addListener('dragend', (ev) => {
+        const pos = ev?.latLng || m.position;
+        if (!pos) return;
+        const lat = typeof pos.lat === 'function' ? pos.lat() : pos.lat;
+        const lng = typeof pos.lng === 'function' ? pos.lng() : pos.lng;
+        pickedWaypoints[idx] = [lat, lng];
+        syncPickedPolylineAndListOnly();
+      });
+      pickerMarkers.push(m);
+    } else {
+      const m = new google.maps.Marker({
+        position: { lat: pt[0], lng: pt[1] },
+        map: state.map,
+        draggable: true,
+        label: isStart ? 'S' : (isEnd ? 'E' : String(idx))
+      });
+      m.addListener('dragend', (ev) => {
+        if (!ev?.latLng) return;
+        pickedWaypoints[idx] = [ev.latLng.lat(), ev.latLng.lng()];
+        syncPickedPolylineAndListOnly();
       });
       pickerMarkers.push(m);
     }
@@ -132,9 +286,13 @@ function renderPickerState() {
       map: state.map
     });
   }
+
+  if (fitBounds && pickedWaypoints.length >= 2) {
+    state.map.fitBounds(bounds, 50);
+  }
 }
 
-export function stopMapPicking() {
+export function stopMapPicking({ restorePreview = false } = {}) {
   if (pickClickListener && window.google?.maps?.event) {
     google.maps.event.removeListener(pickClickListener);
   }
@@ -144,29 +302,66 @@ export function stopMapPicking() {
   if (routeAct) routeAct.classList.remove('is-picking');
   if (state.map) state.map.setOptions({ draggableCursor: null });
   clearPickerVisuals();
+
+  if (restorePreview && state.routePreview?.points?.length >= 2) {
+    drawRoutePreview(state.routePreview.points);
+  }
+  editedFromPreview = false;
 }
 
-export function startMapPicking() {
+export function startMapPicking({ editExisting = true, fromPreview = false } = {}) {
   if (!state.mapReady || !state.map) {
     showToast('Add a Google Maps API key in Settings first so the interactive map loads.', 'warn');
     if (DOM.openSettingsBtn) DOM.openSettingsBtn.click();
     return;
   }
 
-  pickedWaypoints = [];
-  renderPickerState();
+  editedFromPreview = Boolean(fromPreview);
+  const existing = editExisting ? hydrateExistingWaypoints() : [];
+  pickedWaypoints = existing;
+
+  // Clear preview overlays so only crisp draggable waypoint pins appear on map
+  clearMapLayers();
+
   if (DOM.stage) DOM.stage.classList.add('is-picking');
   const routeAct = document.getElementById('act-route');
   if (routeAct) routeAct.classList.add('is-picking');
+
+  // Ensure Route act and topbar step indicator match cleanly without triggering stopMapPicking
+  Object.entries(DOM.acts).forEach(([key, el]) => {
+    if (!el) return;
+    el.classList.toggle('is-current', key === 'route');
+    el.hidden = key !== 'route';
+  });
+  Object.entries(DOM.actIndicators || {}).forEach(([key, el]) => {
+    if (!el) return;
+    el.classList.toggle('is-current', key === 'route');
+    el.classList.remove('is-done');
+    if (key === 'route') el.setAttribute('aria-current', 'step');
+    else el.removeAttribute('aria-current');
+  });
+  if (DOM.stage) DOM.stage.dataset.act = 'route';
+
   state.map.setOptions({ draggableCursor: 'crosshair' });
-  setTimeout(() => google.maps.event.trigger(state.map, 'resize'), 240);
+  setTimeout(() => {
+    google.maps.event.trigger(state.map, 'resize');
+    renderPickerState({ fitBounds: existing.length >= 2 });
+  }, 240);
 
   if (pickClickListener) google.maps.event.removeListener(pickClickListener);
   pickClickListener = state.map.addListener('click', (e) => {
     if (!e?.latLng) return;
+    if (pickedWaypoints.length >= 25) {
+      showToast('Google Directions supports at most 25 waypoints.', 'warn');
+      return;
+    }
     pickedWaypoints.push([e.latLng.lat(), e.latLng.lng()]);
     renderPickerState();
   });
+}
+
+export function wasEditingFromPreview() {
+  return editedFromPreview;
 }
 
 export function buildPickedRouteUrl() {

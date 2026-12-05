@@ -248,7 +248,7 @@
                 <div class="route-alt-actions">
                   <button type="button" class="btn btn-sm btn-ghost" id="pick-route-btn">
                     <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
-                    <span>Pick on map</span>
+                    <span>Pick / edit on map</span>
                   </button>
                   <button type="button" class="btn btn-sm btn-ghost" id="import-gpx-btn">
                     <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
@@ -264,20 +264,20 @@
               </form>
             </div>
 
-            <!-- Interactive Map Picker Inspector (replaces right column when active) -->
-            <aside class="route-picker-panel" id="route-picker-panel" aria-label="Interactive route picker">
+            <!-- Interactive Map Picker & Waypoint Editor (left dock beside map) -->
+            <aside class="route-picker-panel" id="route-picker-panel" aria-label="Interactive waypoint editor">
               <div class="picker-head">
-                <h2>Pick route on map</h2>
+                <h2>Edit waypoints on map</h2>
                 <button type="button" class="btn btn-sm btn-ghost" id="picker-cancel-btn">Cancel</button>
               </div>
-              <p class="muted-note">Click points on the map to build your route in order (Start, optional stops, Destination).</p>
+              <p class="muted-note">Click the map to add stops, drag any pin to reposition it, or reorder/remove waypoints below.</p>
               <ol class="picker-points-list" id="picker-points-list">
-                <li class="picker-empty">Click anywhere on the map to place Start, optional Waypoints, and Destination.</li>
+                <li class="picker-empty">Click anywhere on the map to place Start, optional stops, and Destination.</li>
               </ol>
               <div class="picker-actions">
-                <button type="button" class="btn btn-sm btn-ghost" id="picker-undo-btn" disabled>Undo</button>
+                <button type="button" class="btn btn-sm btn-ghost" id="picker-undo-btn" disabled>Undo last</button>
                 <button type="button" class="btn btn-sm btn-ghost" id="picker-clear-btn">Clear</button>
-                <button type="button" class="btn btn-sm btn-primary" id="picker-apply-btn" disabled>Preview picked route</button>
+                <button type="button" class="btn btn-sm btn-primary" id="picker-apply-btn" disabled>Preview route</button>
               </div>
             </aside>
 
@@ -417,11 +417,17 @@
             </div>
 
             <div class="preview-actions">
-              <button type="button" class="btn btn-sm btn-ghost coverage-check-btn" id="preview-check-coverage-btn">
-                <span class="btn-spinner" aria-hidden="true"></span>
-                <svg class="icon" aria-hidden="true"><use href="#i-radar"></use></svg>
-                <span>Check Street View coverage (Free)</span>
-              </button>
+              <div class="preview-utility-btns">
+                <button type="button" class="btn btn-sm btn-ghost coverage-check-btn" id="preview-check-coverage-btn">
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-radar"></use></svg>
+                  <span>Check Street View coverage (Free)</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-ghost" id="preview-edit-waypoints-btn">
+                  <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+                  <span>Edit waypoints</span>
+                </button>
+              </div>
               <div class="coverage-dryrun-card hidden" id="coverage-dryrun-card" role="status" aria-live="polite">
                 <span id="coverage-dryrun-text">Ready</span>
               </div>

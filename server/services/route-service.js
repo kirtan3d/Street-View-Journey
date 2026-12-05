@@ -180,11 +180,23 @@ async function resolveRouteCoordinates({ url, customCoords, routeLabel, apiKey }
     throw err;
   }
 
+  const legs = response.data.routes[0]?.legs || [];
+  const legsWaypoints = [];
+  legs.forEach((leg, i) => {
+    if (i === 0 && leg.start_location) {
+      legsWaypoints.push([leg.start_location.lat, leg.start_location.lng]);
+    }
+    if (leg.end_location) {
+      legsWaypoints.push([leg.end_location.lat, leg.end_location.lng]);
+    }
+  });
+
   return {
     origin: parsed.origin,
     destination: parsed.destination,
     label: `${parsed.origin} to ${parsed.destination}`,
-    coordinates
+    coordinates,
+    legsWaypoints: legsWaypoints.length >= 2 ? legsWaypoints : [coordinates[0], coordinates[coordinates.length - 1]]
   };
 }
 
@@ -232,6 +244,7 @@ async function previewRoute(url, apiKey, customCoords, routeLabel) {
     origin: resolved.origin,
     destination: resolved.destination,
     distanceKm: Math.round(totalDistanceKm(resolved.coordinates) * 100) / 100,
+    legsWaypoints: resolved.legsWaypoints,
     points: decimate(resolved.coordinates).map(([lat, lng]) => [Number(lat.toFixed(6)), Number(lng.toFixed(6))])
   };
   previewCache.set(cacheKey, { ts: Date.now(), data });

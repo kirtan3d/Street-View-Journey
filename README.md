@@ -18,7 +18,7 @@ Paste a directions link, import a track file, or click stops right on the map. T
 ## Features
 
 - **Five-Act Workspace**: Move through **Route**, **Preview**, **Configure**, **Generate**, and **Watch** on a split map stage, then reset cleanly with **Start New Journey**.
-- **Flexible Route Inputs**: Paste `/maps/dir/...` URLs or `maps.app.goo.gl` short links, pick Origin/Waypoints/Destination by clicking Google Maps directly, or load `.gpx` and `.kml` files in your browser.
+- **Flexible Route Inputs**: Paste `/maps/dir/...` URLs or `maps.app.goo.gl` short links, pick and edit Origin/Waypoints/Destination right on Google Maps (click to add stops, drag pins, reorder, or remove), or load `.gpx` and `.kml` files in your browser.
 - **Free Coverage Pre-Check**: Run **Check Street View coverage (Free)** on Preview to inspect availability percentage, red missing-gap pins on the map, and capture dates (`YYYY-MM`) before fetching any Static images.
 - **360° Camera Framing Viewfinder & Studio**: Drag inside the inline WebGL preview or open the **360° Studio** modal to test continuous Yaw (`-180°` to `+180°`), vertical Pitch (`-20°` to `+20°`), and Lens FOV (`20°` to `120°`) over a live CC0 360° street sphere ([`public/images/street-360-preview.jpg`](public/images/street-360-preview.jpg)).
 - **Sampling, Snap Radius & Era Filters**: Sample frames every `10 m` up to `1 km`, tighten Street View snapping from `5 m` (Pinpoint) to `100 m` (Wide), and skip imagery older than a selected year (`2016+` through `2024+`).

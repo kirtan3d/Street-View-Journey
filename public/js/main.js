@@ -26,7 +26,8 @@ import { handleScrubberScrub, handleScrubberPrev, handleScrubberNext, handleVide
 import { initFramingViewer } from './framing-viewer.js';
 import {
   parseTrackXml, clearCustomTrack, startMapPicking, stopMapPicking,
-  buildPickedRouteUrl, undoPickedPoint, clearPickedPoints, runCoverageDryRun
+  buildPickedRouteUrl, undoPickedPoint, clearPickedPoints, runCoverageDryRun,
+  wasEditingFromPreview
 } from './route-builder.js';
 
 async function checkServerHealth() {
@@ -111,10 +112,23 @@ function setupEventListeners() {
   const gpxInput = document.getElementById('gpx-file-input');
   const gpxClearBtn = document.getElementById('gpx-clear-btn');
 
-  if (pickRouteBtn) pickRouteBtn.addEventListener('click', startMapPicking);
+  const previewEditWaypointsBtn = document.getElementById('preview-edit-waypoints-btn');
+  if (previewEditWaypointsBtn) {
+    previewEditWaypointsBtn.addEventListener('click', () => {
+      startMapPicking({ editExisting: true, fromPreview: true });
+    });
+  }
+
+  if (pickRouteBtn) pickRouteBtn.addEventListener('click', () => startMapPicking({ editExisting: true, fromPreview: false }));
   if (pickerUndoBtn) pickerUndoBtn.addEventListener('click', undoPickedPoint);
   if (pickerClearBtn) pickerClearBtn.addEventListener('click', clearPickedPoints);
-  if (pickerCancelBtn) pickerCancelBtn.addEventListener('click', stopMapPicking);
+  if (pickerCancelBtn) {
+    pickerCancelBtn.addEventListener('click', () => {
+      const returnToPreview = wasEditingFromPreview();
+      stopMapPicking({ restorePreview: returnToPreview });
+      if (returnToPreview) setAct('preview');
+    });
+  }
   if (pickerApplyBtn) {
     pickerApplyBtn.addEventListener('click', () => {
       const builtUrl = buildPickedRouteUrl();

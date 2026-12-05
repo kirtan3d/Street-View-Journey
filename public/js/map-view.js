@@ -186,7 +186,25 @@ export function drawOriginalRouteOnMap() {
 }
 
 export function drawMissingCoordsOnMap() {
-  if (!state.mapReady || state.missingCoords.length === 0) return;
+  if (state.missingMarkers && state.missingMarkers.length > 0) {
+    state.missingMarkers.forEach((m) => m.setMap(null));
+    state.missingMarkers = [];
+  }
+
+  if (!state.mapReady) {
+    if (state.routePreview?.points?.length > 1) {
+      drawVectorRouteCanvas(
+        state.routePreview.points,
+        0,
+        state.routePreview.points[0][0],
+        state.routePreview.points[0][1],
+        0
+      );
+    }
+    return;
+  }
+
+  if (state.missingCoords.length === 0) return;
 
   state.missingCoords.forEach((coord) => {
     const marker = new google.maps.marker.AdvancedMarkerElement({
@@ -444,6 +462,20 @@ function drawVectorRouteCanvas(points, segIdx, curLat, curLng, heading) {
   ctx.strokeStyle = '#ff6a00';
   ctx.lineWidth = 5;
   ctx.stroke();
+
+  // Missing Street View gap dots in vector canvas fallback
+  if (Array.isArray(state.missingCoords) && state.missingCoords.length > 0) {
+    state.missingCoords.forEach(([mlat, mlng]) => {
+      const [mx, my] = project(mlat, mlng);
+      ctx.beginPath();
+      ctx.arc(mx, my, 4, 0, Math.PI * 2);
+      ctx.fillStyle = MISSING_COLOR;
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+    });
+  }
 
   // Origin & Destination markers
   const [sx, sy] = project(points[0][0], points[0][1]);

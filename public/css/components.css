@@ -2136,11 +2136,12 @@
 .act-route.is-picking {
   padding: var(--s-4);
   justify-content: flex-start;
-  align-items: flex-start;
+  align-items: stretch;
 }
 .act-route.is-picking .route-grid {
   display: block;
-  width: 390px;
+  margin: 0;
+  width: 388px;
   max-width: 100%;
 }
 .act-route.is-picking .route-entry-col,
@@ -2149,6 +2150,8 @@
 }
 .act-route.is-picking .route-picker-panel {
   display: flex;
+  width: 100%;
+  max-height: 100%;
 }
 
 .picker-head {
@@ -2169,24 +2172,106 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 260px;
+  max-height: 360px;
   overflow-y: auto;
 }
 .picker-points-list li {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--s-2);
-  padding: 0.42rem 0.6rem;
+  gap: 6px;
+  padding: 0.35rem 0.48rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-card);
   background: var(--bg-inset);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
 .picker-points-list li.picker-empty {
   color: var(--text-faint);
   justify-content: center;
   text-align: center;
   padding: var(--s-3);
+}
+.picker-coord-btn {
+  appearance: none;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--text-main);
+  text-align: left;
+  font: inherit;
+}
+.picker-badge {
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  color: #fff;
+  font: 700 10px/19px var(--font-mono);
+  text-align: center;
+  flex-shrink: 0;
+}
+.picker-coords {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.picker-mini-btn {
+  appearance: none;
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  border: 1px solid var(--border-card);
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  font: 700 12px/1 var(--font-sans);
+}
+.picker-mini-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+@media (hover: hover) and (pointer: fine) {
+  .picker-mini-btn:hover:not(:disabled) {
+    color: var(--text-main);
+    border-color: var(--border-strong);
+  }
+  .picker-mini-del:hover:not(:disabled) {
+    color: var(--danger-soft);
+    border-color: var(--danger);
+    background: var(--danger-tint);
+  }
+}
+.picker-map-pin.is-draggable {
+  cursor: grab;
+}
+.picker-map-pin.is-draggable:active {
+  cursor: grabbing;
+}
+.preview-utility-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.preview-utility-btns .coverage-check-btn {
+  flex: 1;
+  width: auto;
 }
 .picker-actions {
   display: flex;
