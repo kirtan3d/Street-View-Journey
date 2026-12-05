@@ -522,6 +522,47 @@
 .endpoint-dot-start { background: #10b981; }
 .endpoint-dot-end { background: #ef4444; }
 
+.preview-edit-bar {
+  appearance: none;
+  cursor: pointer;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: 0.5rem 0.72rem;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  background: rgba(0, 76, 110, 0.14);
+  color: var(--text-main);
+  font: 600 0.78rem/1.2 var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+  transition-property: border-color, background-color, transform;
+  transition-duration: var(--motion-fast);
+}
+@media (hover: hover) and (pointer: fine) {
+  .preview-edit-bar:hover {
+    border-color: var(--primary-ring);
+    border-style: solid;
+    background: var(--primary-tint);
+  }
+}
+.preview-edit-bar:active { transform: scale(0.99); }
+.preview-edit-bar-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.preview-edit-bar-lead .icon { color: var(--secondary-soft); }
+.preview-edit-bar-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
 .preview-stats-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2258,21 +2299,6 @@
     background: var(--danger-tint);
   }
 }
-.picker-map-pin.is-draggable {
-  cursor: grab;
-}
-.picker-map-pin.is-draggable:active {
-  cursor: grabbing;
-}
-.preview-utility-btns {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.preview-utility-btns .coverage-check-btn {
-  flex: 1;
-  width: auto;
-}
 .picker-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2280,14 +2306,21 @@
 }
 .picker-actions .btn-primary { margin-left: auto; }
 .picker-map-pin {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
   border: 2px solid #fff;
   color: #fff;
-  font: 700 11px/20px var(--font-mono);
+  font: 700 11px/22px var(--font-mono);
   text-align: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  user-select: none;
+}
+.picker-map-pin.is-draggable {
+  cursor: grab;
+}
+.picker-map-pin.is-draggable:active {
+  cursor: grabbing;
 }
 
 .coverage-check-btn {

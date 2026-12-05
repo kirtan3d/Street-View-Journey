@@ -214,6 +214,13 @@ function populatePreviewStats(data) {
   if (DOM.previewStatDistance) DOM.previewStatDistance.textContent = `${data.distanceKm.toFixed(1)} km`;
   if (DOM.previewStatPoints) DOM.previewStatPoints.textContent = (data.points?.length || 0).toLocaleString();
   if (DOM.previewStatFrames) DOM.previewStatFrames.textContent = frames.toLocaleString();
+
+  const stopsCountEl = document.getElementById('preview-stops-count');
+  if (stopsCountEl) {
+    const stopsCount = data.legsWaypoints?.length || 2;
+    const span = stopsCountEl.querySelector('span');
+    if (span) span.textContent = `${stopsCount} stops · Drag or add`;
+  }
 }
 
 function initPreviewPathVisuals(data) {

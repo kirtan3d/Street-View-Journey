@@ -357,6 +357,17 @@
               </div>
             </div>
 
+            <button type="button" class="preview-edit-bar" id="preview-edit-waypoints-btn">
+              <span class="preview-edit-bar-lead">
+                <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+                <span>Edit waypoints on map</span>
+              </span>
+              <span class="preview-edit-bar-meta" id="preview-stops-count">
+                <span>Drag or add stops</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </span>
+            </button>
+
             <div class="preview-stats-grid">
               <div class="preview-stat-cell">
                 <span class="preview-stat-label">Distance</span>
@@ -417,17 +428,11 @@
             </div>
 
             <div class="preview-actions">
-              <div class="preview-utility-btns">
-                <button type="button" class="btn btn-sm btn-ghost coverage-check-btn" id="preview-check-coverage-btn">
-                  <span class="btn-spinner" aria-hidden="true"></span>
-                  <svg class="icon" aria-hidden="true"><use href="#i-radar"></use></svg>
-                  <span>Check Street View coverage (Free)</span>
-                </button>
-                <button type="button" class="btn btn-sm btn-ghost" id="preview-edit-waypoints-btn">
-                  <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
-                  <span>Edit waypoints</span>
-                </button>
-              </div>
+              <button type="button" class="btn btn-sm btn-ghost coverage-check-btn" id="preview-check-coverage-btn">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <svg class="icon" aria-hidden="true"><use href="#i-radar"></use></svg>
+                <span>Check Street View coverage (Free)</span>
+              </button>
               <div class="coverage-dryrun-card hidden" id="coverage-dryrun-card" role="status" aria-live="polite">
                 <span id="coverage-dryrun-text">Ready</span>
               </div>

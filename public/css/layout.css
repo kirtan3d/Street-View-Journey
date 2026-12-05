@@ -425,13 +425,16 @@ button.act-ind:disabled { cursor: default; opacity: 0.65; }
   to { opacity: 1; transform: none; }
 }
 
-/* Acts 2..5 leave the map column unblocked */
+/* Acts 2..5 (and route-picker mode in Act 1) leave the map column unblocked */
+.act-route.is-picking,
+.act-route.is-picking .route-grid,
 .act-preview,
 .act-look,
 .act-generate,
 .act-watch {
   pointer-events: none;
 }
+.act-route.is-picking .route-picker-panel,
 .act-preview > *,
 .act-look > *,
 .act-generate > *,

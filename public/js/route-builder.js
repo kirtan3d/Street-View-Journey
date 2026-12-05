@@ -237,10 +237,9 @@ function renderPickerState({ fitBounds = false } = {}) {
     pin.style.background = color;
     pin.textContent = isStart ? 'S' : (isEnd ? 'E' : String(idx));
     pin.title = 'Drag to reposition waypoint';
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:relative;width:0;height:0;';
-    pin.style.transform = 'translate(-50%,-50%)';
-    wrap.appendChild(pin);
+    // Shift down 50% from AdvancedMarkerElement's bottom-center anchor so
+    // the pin circle centers geometrically on (lat, lng) with a full 26x26 hit box.
+    pin.style.transform = 'translateY(50%)';
 
     bounds.extend({ lat: pt[0], lng: pt[1] });
 
@@ -248,7 +247,7 @@ function renderPickerState({ fitBounds = false } = {}) {
       const m = new google.maps.marker.AdvancedMarkerElement({
         position: { lat: pt[0], lng: pt[1] },
         map: state.map,
-        content: wrap,
+        content: pin,
         gmpDraggable: true,
         title: `${isStart ? 'Start' : (isEnd ? 'Destination' : `Stop ${idx}`)} (drag to move)`
       });
